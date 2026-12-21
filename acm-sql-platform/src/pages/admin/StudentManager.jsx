@@ -10,7 +10,8 @@ import {
   AlertCircle, 
   Loader2,
   BarChart3,
-  RotateCcw
+  RotateCcw,
+  Trash2
 } from 'lucide-react';
 import { 
   BarChart, 
@@ -29,6 +30,7 @@ const StudentManager = () => {
   const [actionNotice, setActionNotice] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [resettingId, setResettingId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
     fetchStudents();
@@ -149,6 +151,65 @@ const StudentManager = () => {
       });
     } finally {
       setResettingId(null);
+    }
+  };
+
+  // Delete a student profile and their related attempts/submissions
+  const handleDeleteStudent = async (student) => {
+    const studentName = student.name || student.full_name || student.email || 'this student';
+    const confirmed = window.confirm(
+      `Are you sure you want to permanently delete ${studentName}? This will remove their profile and all associated progress. This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setDeletingId(student.id);
+    setActionNotice(null);
+
+    try {
+      // 1. Clear quiz attempts
+      const { error: quizErr } = await supabase
+        .from('quiz_attempts')
+        .delete()
+        .eq('user_id', student.id);
+
+      if (quizErr) {
+        console.warn('Notice deleting quiz attempts:', quizErr.message);
+      }
+
+      // 2. Clear challenge submissions if table exists
+      try {
+        await supabase
+          .from('challenge_submissions')
+          .delete()
+          .eq('user_id', student.id);
+      } catch (subErr) {
+        console.warn('Notice deleting challenge submissions:', subErr);
+      }
+
+      // 3. Delete profile
+      const { error: profErr } = await supabase
+        .from('profiles')
+        .delete()
+        .eq('id', student.id);
+
+      if (profErr) {
+        throw profErr;
+      }
+
+      setStudents((prev) => prev.filter((s) => s.id !== student.id));
+
+      setActionNotice({
+        type: 'success',
+        message: `${studentName} has been deleted.`,
+      });
+    } catch (err) {
+      console.error('Failed to delete student:', err);
+      setActionNotice({
+        type: 'error',
+        message: `Failed to delete student: ${err.message || err}`,
+      });
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -355,7 +416,7 @@ const StudentManager = () => {
                             {/* Promote / Demote Button */}
                             <button
                               onClick={() => handleToggleAdmin(student)}
-                              disabled={isUpdating || resettingId === student.id}
+                              disabled={isUpdating || resettingId === student.id || deletingId === student.id}
                               className={`px-3 py-1.5 rounded-xl font-bold transition-all text-[11px] inline-flex items-center space-x-1.5 ${
                                 isAdmin
                                   ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
@@ -380,7 +441,7 @@ const StudentManager = () => {
                             {/* Reset Progress Button */}
                             <button
                               onClick={() => handleResetProgress(student)}
-                              disabled={isUpdating || resettingId === student.id}
+                              disabled={isUpdating || resettingId === student.id || deletingId === student.id}
                               title="Reset all XP, streaks, and quiz attempts for this student"
                               className="px-3 py-1.5 rounded-xl font-bold transition-all text-[11px] inline-flex items-center space-x-1.5 bg-rose-500/15 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 hover:border-rose-500/60 disabled:opacity-50"
                             >
@@ -393,6 +454,26 @@ const StudentManager = () => {
                                 <>
                                   <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
                                   <span>Reset Progress</span>
+                                </>
+                              )}
+                            </button>
+
+                            {/* Delete Student Button */}
+                            <button
+                              onClick={() => handleDeleteStudent(student)}
+                              disabled={isUpdating || resettingId === student.id || deletingId === student.id}
+                              title="Permanently delete this student profile"
+                              className="px-3 py-1.5 rounded-xl font-bold transition-all text-[11px] inline-flex items-center space-x-1.5 bg-red-500/15 hover:bg-red-600/30 text-red-300 border border-red-500/30 hover:border-red-500/60 disabled:opacity-50"
+                            >
+                              {deletingId === student.id ? (
+                                <>
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin text-red-400" />
+                                  <span>Deleting...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                                  <span>Delete</span>
                                 </>
                               )}
                             </button>
