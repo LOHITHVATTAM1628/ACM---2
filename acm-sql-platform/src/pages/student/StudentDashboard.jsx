@@ -5,13 +5,11 @@ import { useEvent } from '../../context/EventContext';
 import { supabase } from '../../lib/supabase';
 import {
   Flame,
-  Sparkles,
   Trophy,
   Calendar,
   ArrowRight,
   Play,
   CheckCircle2,
-  Database,
   Loader2,
   Lock,
   Search,
@@ -108,12 +106,11 @@ const StudentDashboard = () => {
         <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
           {/* Floating Central SQL Illustration */}
           <div className="flex justify-center">
-            <div className="relative inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-white/90 backdrop-blur-md border border-purple-100 shadow-lavender animate-float">
-              <Database className="w-9 h-9 text-purple-600" />
-              <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-500 text-white flex items-center justify-center shadow-md">
-                <Sparkles className="w-3.5 h-3.5" />
-              </span>
-            </div>
+            <img
+              src="/hero-sql.png"
+              alt="3D SQL database illustration"
+              className="h-[130px] sm:h-[180px] w-auto object-contain animate-float"
+            />
           </div>
 
           {/* Hero Heading & Supporting Description */}

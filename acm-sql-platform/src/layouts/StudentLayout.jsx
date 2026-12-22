@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useEvent } from '../context/EventContext';
+import Logo from '../components/Logo';
 import {
-  Database,
   Flame,
   Trophy,
   Calendar,
@@ -68,19 +68,19 @@ const StudentLayout = () => {
           {/* Left: Website Logo & Name */}
           <Link
             to="/student/dashboard"
-            className="group flex items-center space-x-2.5 text-indigo-950 transition duration-200 shrink-0"
+            className="group flex items-center space-x-2 sm:space-x-2.5 text-indigo-950 transition duration-200 shrink-0 min-w-0"
           >
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-purple-600 via-violet-500 to-indigo-500 p-0.5 shadow-md shadow-purple-500/20 group-hover:scale-105 transition-transform">
-              <div className="w-full h-full bg-white rounded-full flex items-center justify-center">
-                <Database className="w-4 h-4 text-purple-600" />
-              </div>
-            </div>
-            <div className="flex flex-col">
+            <Logo
+              className="h-12 w-auto shrink-0 group-hover:scale-105 transition-transform"
+              fallbackClassName="rounded-lg border border-purple-200 bg-purple-50 text-purple-700"
+              textClassName="text-xs"
+            />
+            <div className="flex flex-col min-w-0">
               <div className="flex items-center space-x-1.5">
-                <span className="font-display font-extrabold tracking-tight text-indigo-950 text-base sm:text-lg">
-                  ACM SQL
+                <span className="font-display font-extrabold tracking-tight text-indigo-950 text-xs sm:text-sm lg:text-base whitespace-nowrap">
+                  MBU ACM SQL Hub
                 </span>
-                <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                <span className="hidden xl:inline-block shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
                   Portal
                 </span>
               </div>

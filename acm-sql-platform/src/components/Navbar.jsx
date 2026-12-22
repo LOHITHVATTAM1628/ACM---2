@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Logo from './Logo';
 import { 
-  Database, 
   Flame, 
   Trophy, 
   Layers, 
@@ -47,26 +47,26 @@ const Navbar = () => {
         <div className="flex items-center justify-between h-16">
           
           {/* Brand / Logo */}
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-3 min-w-0">
             <Link 
               to="/" 
-              className="group flex items-center space-x-2.5 text-slate-100 transition duration-200"
+              className="group flex items-center space-x-2 sm:space-x-2.5 text-slate-100 transition duration-200 min-w-0"
             >
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 p-0.5 shadow-lg shadow-indigo-500/25 group-hover:shadow-cyan-500/35 transition-all">
-                <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-                  <Database className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
-                </div>
-              </div>
-              <div className="flex flex-col">
-                <div className="flex items-center space-x-1.5">
-                  <span className="font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-teal-300 text-lg">
-                    ACM SQL
+              <Logo
+                className="h-12 w-auto shrink-0 group-hover:scale-105 transition-transform"
+                fallbackClassName="rounded-lg border border-cyan-500/30 bg-slate-900 text-cyan-300"
+                textClassName="text-xs"
+              />
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center space-x-1.5 min-w-0">
+                  <span className="font-extrabold tracking-tight sm:tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-teal-300 text-sm sm:text-base lg:text-lg whitespace-nowrap">
+                    MBU ACM SQL Hub
                   </span>
-                  <span className="text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                  <span className="hidden xl:inline-block shrink-0 text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
                     Chapter
                   </span>
                 </div>
-                <span className="text-[11px] font-medium text-slate-400 -mt-1 tracking-tight">
+                <span className="text-[11px] font-medium text-slate-400 -mt-1 tracking-tight truncate">
                   Learning & Contest Platform
                 </span>
               </div>

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Logo from '../components/Logo';
 import { 
-  Database, 
   Mail, 
   Lock, 
   User, 
@@ -48,7 +48,7 @@ const Auth = () => {
     const userEmail = email ? email : "[Insert your email here]";
     
     // Create the message and encode it for a URL
-    const message = `Hi, I forgot my password for the ACM SQL Platform. My email is: ${userEmail}`;
+    const message = `Hi, I forgot my password for the MBU ACM SQL Hub. My email is: ${userEmail}`;
     const whatsappUrl = `https://wa.me/919100521109?text=${encodeURIComponent(message)}`;
     
     // Open WhatsApp in a new tab
@@ -148,13 +148,13 @@ const Auth = () => {
         <div className="bg-white/90 border border-purple-100 rounded-2xl shadow-2xl backdrop-blur-xl p-6 sm:p-8">
           {/* Header */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 p-0.5 shadow-lg shadow-indigo-500/20 mb-3">
-              <div className="w-full h-full bg-[#f7f6fd] rounded-[14px] flex items-center justify-center">
-                <Database className="w-7 h-7 text-purple-600" />
-              </div>
-            </div>
+            <Logo
+              className="h-20 w-auto mx-auto mb-3"
+              fallbackClassName="rounded-xl border border-purple-200 bg-purple-50 text-purple-700"
+              textClassName="text-base"
+            />
             <h1 className="text-2xl font-extrabold text-indigo-950 tracking-tight">
-              {isLogin ? 'Welcome Back' : 'Join ACM SQL Chapter'}
+              {isLogin ? 'Welcome Back' : 'Join MBU ACM SQL Hub'}
             </h1>
             <p className="text-sm text-slate-500 mt-1">
               {isLogin

@@ -7,7 +7,7 @@
     color-scheme: light;
     scroll-behavior: smooth;
   }
-  
+
   body {
     @apply bg-[#f7f6fd] text-slate-800 antialiased min-h-screen font-sans;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -18,13 +18,16 @@
     width: 8px;
     height: 8px;
   }
+
   ::-webkit-scrollbar-track {
     background: #f3f1fb;
   }
+
   ::-webkit-scrollbar-thumb {
     background: #d8d0f5;
     border-radius: 9999px;
   }
+
   ::-webkit-scrollbar-thumb:hover {
     background: #b9abea;
   }
@@ -43,4 +46,30 @@
   .lavender-hero-bg {
     background: linear-gradient(135deg, #f3effe 0%, #ebe6fc 45%, #e8f0fe 100%);
   }
+}
+
+/* Peddha screens lo motham UI ni peddadiga chestundi */
+@media (min-width: 1280px) {
+  html {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 1536px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+/* px lo unna chinna text kuda UI tho patu peruguthundi */
+.text-\[9px\] {
+  font-size: 0.5625rem;
+}
+
+.text-\[10px\] {
+  font-size: 0.625rem;
+}
+
+.text-\[11px\] {
+  font-size: 0.6875rem;
 }
