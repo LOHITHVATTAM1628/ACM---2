@@ -42,15 +42,15 @@ const AdminLayout = () => {
   ];
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-950 text-slate-100 flex-col lg:flex-row font-sans selection:bg-rose-500 selection:text-white">
+    <div className="flex h-screen overflow-hidden bg-[#f7f6fd] text-indigo-950 flex-col lg:flex-row font-sans selection:bg-rose-500 selection:text-indigo-950">
       
       {/* Mobile Top Header */}
-      <header className="lg:hidden bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between z-40 shrink-0">
+      <header className="lg:hidden bg-white/90 border-b border-purple-100 px-4 py-3 flex items-center justify-between z-40 shrink-0">
         <div className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-rose-600 to-indigo-600 flex items-center justify-center text-white shadow-md">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-rose-600 to-indigo-600 flex items-center justify-center text-indigo-950 shadow-md">
             <ShieldCheck className="w-4 h-4" />
           </div>
-          <span className="text-sm font-black text-white tracking-tight">Admin Console</span>
+          <span className="text-sm font-black text-indigo-950 tracking-tight">Admin Console</span>
         </div>
 
         <div className="flex items-center space-x-2">
@@ -60,8 +60,8 @@ const AdminLayout = () => {
             title="Toggle 21-Day Program Kill Switch"
             className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center space-x-1 border transition-all ${
               isEventClosed
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 shadow-sm shadow-rose-500/30 animate-pulse'
-                : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                ? 'bg-rose-500/20 text-rose-600 border-rose-500/40 shadow-sm shadow-rose-500/30 animate-pulse'
+                : 'bg-emerald-500/20 text-emerald-600 border-emerald-500/40'
             }`}
           >
             <Power className="w-3 h-3" />
@@ -70,7 +70,7 @@ const AdminLayout = () => {
 
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white"
+            className="p-2 rounded-lg bg-purple-50/80 text-slate-600 hover:text-indigo-950"
           >
             {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -79,22 +79,22 @@ const AdminLayout = () => {
 
       {/* Left Sidebar Navigation (Fixed height, independent scroll if needed) */}
       <aside className={`
-        fixed inset-y-0 left-0 z-50 w-72 bg-slate-900/95 lg:bg-slate-900/80 border-r border-slate-800/90 backdrop-blur-xl p-5 flex flex-col justify-between transition-transform duration-300
+        fixed inset-y-0 left-0 z-50 w-72 bg-white/90 lg:bg-white/90 border-r border-purple-100 backdrop-blur-xl p-5 flex flex-col justify-between transition-transform duration-300
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         lg:static lg:w-64 xl:w-72 lg:h-full shrink-0 flex-shrink-0
       `}>
         <div className="space-y-6 overflow-y-auto flex-1 pr-1">
           
           {/* Sidebar Top Brand Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div className="flex items-center justify-between pb-4 border-b border-purple-100">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 via-indigo-600 to-cyan-500 p-0.5 shadow-lg shadow-rose-600/20">
-                <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                <div className="w-full h-full bg-[#f7f6fd] rounded-[10px] flex items-center justify-center">
                   <ShieldCheck className="w-5 h-5 text-rose-400" />
                 </div>
               </div>
               <div>
-                <h1 className="text-sm font-extrabold text-white tracking-tight">
+                <h1 className="text-sm font-extrabold text-indigo-950 tracking-tight">
                   Admin Console
                 </h1>
                 <span className="text-[10px] font-bold text-rose-400 uppercase tracking-widest block -mt-0.5">
@@ -105,7 +105,7 @@ const AdminLayout = () => {
 
             <button
               onClick={() => setSidebarOpen(false)}
-              className="lg:hidden p-1 rounded text-slate-400 hover:text-white"
+              className="lg:hidden p-1 rounded text-slate-500 hover:text-indigo-950"
             >
               <X className="w-5 h-5" />
             </button>
@@ -123,8 +123,8 @@ const AdminLayout = () => {
                   className={({ isActive }) =>
                     `flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                       isActive
-                        ? 'bg-gradient-to-r from-rose-600 to-indigo-600 text-white shadow-md shadow-rose-600/25'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                        ? 'bg-gradient-to-r from-rose-600 to-indigo-600 text-indigo-950 shadow-md shadow-rose-600/25'
+                        : 'text-slate-500 hover:text-indigo-950 hover:bg-purple-50/80'
                     }`
                   }
                 >
@@ -137,27 +137,27 @@ const AdminLayout = () => {
         </div>
 
         {/* Sidebar Footer: Admin Profile & Logout */}
-        <div className="pt-4 border-t border-slate-800 space-y-3 shrink-0">
-          <div className="flex items-center space-x-3 px-2 py-2 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-500 to-indigo-600 flex items-center justify-center text-white font-black text-xs shadow-md shrink-0">
+        <div className="pt-4 border-t border-purple-100 space-y-3 shrink-0">
+          <div className="flex items-center space-x-3 px-2 py-2 rounded-xl bg-[#f7f6fd] border border-purple-100">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-500 to-indigo-600 flex items-center justify-center text-indigo-950 font-black text-xs shadow-md shrink-0">
               {(profile?.name || profile?.full_name || 'Admin').charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center space-x-1.5">
-                <p className="text-xs font-bold text-white truncate">
+                <p className="text-xs font-bold text-indigo-950 truncate">
                   {profile?.name || profile?.full_name || 'Admin'}
                 </p>
-                <span className="px-1.5 py-0.2 text-[9px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40 rounded shrink-0">
+                <span className="px-1.5 py-0.2 text-[9px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-600 border border-rose-500/40 rounded shrink-0">
                   ADMIN
                 </span>
               </div>
-              <p className="text-[10px] text-slate-400 truncate mt-0.5">{user?.email}</p>
+              <p className="text-[10px] text-slate-500 truncate mt-0.5">{user?.email}</p>
             </div>
           </div>
 
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center space-x-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition"
+            className="w-full flex items-center justify-center space-x-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>
@@ -169,25 +169,25 @@ const AdminLayout = () => {
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         
         {/* Admin Top Header Banner */}
-        <header className="hidden lg:flex items-center justify-between bg-slate-900/60 border-b border-slate-800 px-8 py-3.5 backdrop-blur-md shrink-0">
-          <div className="flex items-center space-x-2 text-xs text-slate-400">
+        <header className="hidden lg:flex items-center justify-between bg-white/90 border-b border-purple-100 px-8 py-3.5 backdrop-blur-md shrink-0">
+          <div className="flex items-center space-x-2 text-xs text-slate-500">
             <span className="text-rose-400 font-bold uppercase tracking-wider">ACM Chapter</span>
             <span>/</span>
-            <span className="text-slate-300 font-medium">Administrator Portal</span>
+            <span className="text-slate-600 font-medium">Administrator Portal</span>
           </div>
 
           <div className="flex items-center space-x-4">
             {/* Global Manual Kill Switch for 21-Day Event */}
             <div className={`flex items-center space-x-3 px-3 py-1.5 rounded-xl border transition-all ${
               isEventClosed 
-                ? 'bg-rose-950/40 border-rose-500/50 shadow-lg shadow-rose-950/50' 
-                : 'bg-slate-950/60 border-slate-800'
+                ? 'bg-rose-50 border-rose-500/50 shadow-lg shadow-rose-950/50' 
+                : 'bg-[#f7f6fd] border-purple-100'
             }`}>
               <div className="flex items-center space-x-2">
                 <span className={`w-2 h-2 rounded-full ${
                   isEventClosed ? 'bg-rose-500 animate-ping' : 'bg-emerald-400 animate-pulse'
                 }`} />
-                <span className="text-xs font-bold text-slate-300">
+                <span className="text-xs font-bold text-slate-600">
                   21-Day Program:
                 </span>
                 <span className={`text-xs font-extrabold uppercase tracking-wider ${

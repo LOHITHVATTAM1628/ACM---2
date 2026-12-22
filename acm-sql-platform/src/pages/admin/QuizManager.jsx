@@ -355,30 +355,30 @@ const QuizManager = () => {
     <div className="space-y-8 animate-in fade-in duration-300">
       
       {/* Header & Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/80 border border-slate-800 p-5 sm:p-6 rounded-3xl backdrop-blur-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/90 border border-purple-100 p-5 sm:p-6 rounded-3xl backdrop-blur-xl">
         <div>
           <div className="flex items-center space-x-2.5 mb-1">
-            <span className="p-2 rounded-xl bg-gradient-to-tr from-emerald-600 to-indigo-600 text-white shadow-md">
+            <span className="p-2 rounded-xl bg-gradient-to-tr from-emerald-600 to-indigo-600 text-indigo-950 shadow-md">
               <HelpCircle className="w-5 h-5" />
             </span>
-            <h1 className="text-xl sm:text-2xl font-black text-white">
+            <h1 className="text-xl sm:text-2xl font-black text-indigo-950">
               Quiz & Knowledge Check Manager
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-500">
             Author conceptual multiple-choice questions and manage student attempt records & point integrity.
           </p>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center space-x-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 self-start sm:self-auto">
+        <div className="flex items-center space-x-2 bg-[#f7f6fd] p-1.5 rounded-2xl border border-purple-100 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setActiveTab('questions')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 ${
               activeTab === 'questions'
-                ? 'bg-gradient-to-r from-emerald-600 to-indigo-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-gradient-to-r from-emerald-600 to-indigo-600 text-indigo-950 shadow-md'
+                : 'text-slate-500 hover:text-indigo-950'
             }`}
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -390,8 +390,8 @@ const QuizManager = () => {
             onClick={() => setActiveTab('reset')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-2 ${
               activeTab === 'reset'
-                ? 'bg-gradient-to-r from-rose-600 to-amber-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-gradient-to-r from-rose-600 to-amber-600 text-indigo-950 shadow-md'
+                : 'text-slate-500 hover:text-indigo-950'
             }`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -405,13 +405,13 @@ const QuizManager = () => {
         <div className="space-y-6">
           {notice && (
             <div className={`p-4 rounded-2xl border flex items-center justify-between text-xs sm:text-sm font-semibold animate-in fade-in duration-200 ${
-              notice.type === 'success' ? 'bg-teal-950/80 border-teal-500/40 text-teal-200' : 'bg-rose-950/80 border-rose-500/40 text-rose-200'
+              notice.type === 'success' ? 'bg-teal-950/80 border-teal-500/40 text-teal-200' : 'bg-rose-50 border-rose-500/40 text-rose-700'
             }`}>
               <div className="flex items-center space-x-2.5">
                 {notice.type === 'success' ? <CheckCircle2 className="w-5 h-5 text-teal-400 shrink-0" /> : <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />}
                 <span>{notice.text}</span>
               </div>
-              <button onClick={() => setNotice(null)} className="p-1 text-slate-400 hover:text-white">
+              <button onClick={() => setNotice(null)} className="p-1 text-slate-500 hover:text-indigo-950">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -421,13 +421,13 @@ const QuizManager = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
             {/* Left: Form */}
-            <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl backdrop-blur-xl sticky top-6">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
+            <div className="lg:col-span-6 bg-white/90 border border-purple-100 rounded-3xl p-6 sm:p-7 shadow-2xl backdrop-blur-xl sticky top-6">
+              <div className="flex items-center justify-between pb-4 border-b border-purple-100 mb-5">
                 <div className="flex items-center space-x-2">
                   <div className="w-8 h-8 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center font-bold">
                     {isEditing ? <Edit3 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                   </div>
-                  <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+                  <h2 className="text-sm font-bold text-indigo-950 uppercase tracking-wider">
                     {isEditing ? 'Edit Knowledge Check' : 'Create Knowledge Check Question'}
                   </h2>
                 </div>
@@ -435,7 +435,7 @@ const QuizManager = () => {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs font-semibold flex items-center space-x-1"
+                    className="px-2.5 py-1 rounded-lg bg-purple-50/80 hover:bg-slate-700 text-slate-500 hover:text-indigo-950 text-xs font-semibold flex items-center space-x-1"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Cancel</span>
@@ -447,14 +447,14 @@ const QuizManager = () => {
                 
                 {/* Target 21-Day Challenge Selection */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center space-x-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-cyan-400" />
-                    <span>Target Contest Day (<code className="text-cyan-300 font-mono">challenge_id</code>) *</span>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1 flex items-center space-x-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-purple-600" />
+                    <span>Target Contest Day (<code className="text-purple-700 font-mono">challenge_id</code>) *</span>
                   </label>
                   <select
                     value={formData.challenge_id}
                     onChange={(e) => setFormData({ ...formData, challenge_id: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3.5 py-2.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs font-bold text-indigo-950 focus:outline-none focus:border-cyan-400"
                   >
                     <option value="">-- Optional: Link to Contest Day --</option>
                     {challenges.map(ch => (
@@ -467,14 +467,14 @@ const QuizManager = () => {
 
                 {topics.length > 0 && (
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center space-x-1.5">
+                    <label className="block text-xs font-semibold text-slate-600 mb-1 flex items-center space-x-1.5">
                       <Layers className="w-3.5 h-3.5 text-indigo-400" />
                       <span>Curriculum Topic</span>
                     </label>
                     <select
                       value={formData.topic_id}
                       onChange={(e) => setFormData({ ...formData, topic_id: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white focus:outline-none focus:border-cyan-400"
+                      className="w-full px-3.5 py-2.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs font-semibold text-indigo-950 focus:outline-none focus:border-cyan-400"
                     >
                       <option value="">-- None / General Challenge --</option>
                       {topics.map(t => (
@@ -485,20 +485,20 @@ const QuizManager = () => {
                 )}
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Question Statement *</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Question Statement *</label>
                   <textarea
                     rows={3}
                     required
                     value={formData.question}
                     onChange={(e) => setFormData({ ...formData, question: e.target.value })}
                     placeholder="What is the result of applying an INNER JOIN between two tables when..."
-                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-400 leading-relaxed"
+                    className="w-full px-3.5 py-2.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs text-indigo-950 focus:outline-none focus:border-cyan-400 leading-relaxed"
                   />
                 </div>
 
                 {/* Options List */}
                 <div className="space-y-2.5">
-                  <label className="block text-xs font-semibold text-slate-300">
+                  <label className="block text-xs font-semibold text-slate-600">
                     Options & Correct Answer Selection (<code className="text-emerald-400 font-mono">correct_answer</code>) *
                   </label>
                   {formData.options.map((opt, idx) => {
@@ -511,7 +511,7 @@ const QuizManager = () => {
                           className={`w-8 h-8 rounded-xl font-bold text-xs flex items-center justify-center border transition shrink-0 ${
                             isCorrect
                               ? 'bg-emerald-500 border-emerald-400 text-slate-950 shadow-md shadow-emerald-500/30'
-                              : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
+                              : 'bg-[#f7f6fd] border-purple-100 text-slate-500 hover:border-purple-200'
                           }`}
                           title={isCorrect ? 'Correct Option (Selected)' : 'Mark as Correct Answer'}
                         >
@@ -523,8 +523,8 @@ const QuizManager = () => {
                           value={opt}
                           onChange={(e) => handleOptionChange(idx, e.target.value)}
                           placeholder={`Option ${String.fromCharCode(65 + idx)} text`}
-                          className={`w-full px-3 py-2 bg-slate-950 border rounded-xl text-xs text-white focus:outline-none transition ${
-                            isCorrect ? 'border-emerald-500/60 ring-1 ring-emerald-500/30' : 'border-slate-800 focus:border-cyan-400'
+                          className={`w-full px-3 py-2 bg-[#f7f6fd] border rounded-xl text-xs text-indigo-950 focus:outline-none transition ${
+                            isCorrect ? 'border-emerald-500/60 ring-1 ring-emerald-500/30' : 'border-purple-100 focus:border-cyan-400'
                           }`}
                         />
                       </div>
@@ -533,13 +533,13 @@ const QuizManager = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Answer Explanation</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Answer Explanation</label>
                   <textarea
                     rows={2}
                     value={formData.explanation}
                     onChange={(e) => setFormData({ ...formData, explanation: e.target.value })}
                     placeholder="Explain why the marked option is correct..."
-                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3.5 py-2.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs text-indigo-950 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
 
@@ -547,7 +547,7 @@ const QuizManager = () => {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex-1 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 shadow-md shadow-emerald-600/30 flex items-center justify-center space-x-2 transition disabled:opacity-50"
+                    className="flex-1 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-indigo-950 bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 shadow-md shadow-emerald-600/30 flex items-center justify-center space-x-2 transition disabled:opacity-50"
                   >
                     {submitting ? (
                       <>
@@ -565,7 +565,7 @@ const QuizManager = () => {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700 transition"
+                    className="p-2.5 rounded-xl bg-purple-50/80 hover:bg-slate-700 text-slate-500 hover:text-indigo-950 border border-purple-200 transition"
                     title="Reset form"
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -576,11 +576,11 @@ const QuizManager = () => {
 
             {/* Right: List */}
             <div className="lg:col-span-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/90 border border-purple-100 p-4 rounded-2xl">
                 <select
                   value={selectedChallengeFilter}
                   onChange={(e) => setSelectedChallengeFilter(e.target.value)}
-                  className="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-slate-300 focus:outline-none focus:border-cyan-400"
+                  className="px-3 py-1.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs font-bold text-slate-600 focus:outline-none focus:border-cyan-400"
                 >
                   <option value="ALL">All Days & Questions ({questions.length})</option>
                   {challenges.map(ch => (
@@ -597,20 +597,20 @@ const QuizManager = () => {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search questions..."
-                    className="w-full pl-8 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                    className="w-full pl-8 pr-3 py-1.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs text-indigo-950 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
               </div>
 
               {loading ? (
-                <div className="py-20 flex flex-col items-center justify-center space-y-3 bg-slate-900/40 border border-slate-800 rounded-3xl">
+                <div className="py-20 flex flex-col items-center justify-center space-y-3 bg-white/90 border border-purple-100 rounded-3xl">
                   <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-                  <p className="text-xs text-slate-400">Loading question bank from Supabase...</p>
+                  <p className="text-xs text-slate-500">Loading question bank from Supabase...</p>
                 </div>
               ) : filteredQuestions.length === 0 ? (
-                <div className="p-12 text-center bg-slate-900/40 border border-dashed border-slate-800 rounded-3xl space-y-2">
+                <div className="p-12 text-center bg-white/90 border border-dashed border-purple-100 rounded-3xl space-y-2">
                   <HelpCircle className="w-8 h-8 text-slate-600 mx-auto" />
-                  <h3 className="text-xs font-bold text-slate-300">No Questions Found</h3>
+                  <h3 className="text-xs font-bold text-slate-600">No Questions Found</h3>
                   <p className="text-[11px] text-slate-500">Create multiple choice questions on the left for this day.</p>
                 </div>
               ) : (
@@ -632,39 +632,39 @@ const QuizManager = () => {
                     return (
                       <div
                         key={q.id}
-                        className={`bg-slate-900/90 border rounded-2xl p-4 sm:p-5 transition flex flex-col gap-3 shadow-lg ${
-                          isCurrent ? 'border-cyan-400 bg-slate-900 ring-1 ring-cyan-400/40' : 'border-slate-800 hover:border-slate-700'
+                        className={`bg-white/90 border rounded-2xl p-4 sm:p-5 transition flex flex-col gap-3 shadow-lg ${
+                          isCurrent ? 'border-cyan-400 bg-white/90 ring-1 ring-cyan-400/40' : 'border-purple-100 hover:border-purple-200'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="space-y-1.5 min-w-0">
                             <div className="flex items-center space-x-2 flex-wrap gap-1">
                               {linkedChallenge ? (
-                                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 flex items-center space-x-1">
+                                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-cyan-500/20 text-purple-700 border border-purple-200 flex items-center space-x-1">
                                   <Calendar className="w-3 h-3" />
                                   <span>Day {linkedChallenge.day_number}: {linkedChallenge.title}</span>
                                 </span>
                               ) : (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-50/80 text-slate-500">
                                   Unassigned Day
                                 </span>
                               )}
                               {linkedTopic && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-purple-600">
                                   {linkedTopic.title}
                                 </span>
                               )}
                             </div>
-                            <h3 className="text-xs sm:text-sm font-bold text-white leading-snug">{q.question}</h3>
+                            <h3 className="text-xs sm:text-sm font-bold text-indigo-950 leading-snug">{q.question}</h3>
                           </div>
 
                           <div className="flex items-center space-x-1 shrink-0">
                             <button
                               type="button"
                               onClick={() => handleEdit(q)}
-                              className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center space-x-1 border border-slate-700 transition"
+                              className="px-2.5 py-1 rounded-lg bg-purple-50/80 hover:bg-slate-700 text-indigo-950 text-xs font-bold flex items-center space-x-1 border border-purple-200 transition"
                             >
-                              <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
+                              <Edit3 className="w-3.5 h-3.5 text-purple-600" />
                               <span>Edit</span>
                             </button>
 
@@ -690,11 +690,11 @@ const QuizManager = () => {
                                   key={idx}
                                   className={`p-2 rounded-xl text-[11px] flex items-center space-x-2 border ${
                                     isCorrect
-                                      ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300 font-bold'
-                                      : 'bg-slate-950/60 border-slate-800 text-slate-400'
+                                      ? 'bg-emerald-50 border-emerald-500/40 text-emerald-600 font-bold'
+                                      : 'bg-[#f7f6fd] border-purple-100 text-slate-500'
                                   }`}
                                 >
-                                  <span className="w-4 h-4 rounded-full bg-slate-800 text-[10px] flex items-center justify-center font-mono">
+                                  <span className="w-4 h-4 rounded-full bg-purple-50/80 text-[10px] flex items-center justify-center font-mono">
                                     {String.fromCharCode(65 + idx)}
                                   </span>
                                   <span className="truncate">{opt}</span>
@@ -726,8 +726,8 @@ const QuizManager = () => {
           {resetNotice && (
             <div className={`p-4 rounded-2xl border flex items-center justify-between text-xs sm:text-sm font-semibold ${
               resetNotice.type === 'success' 
-                ? 'bg-emerald-950/80 border-emerald-500/40 text-emerald-200' 
-                : 'bg-rose-950/80 border-rose-500/40 text-rose-200'
+                ? 'bg-emerald-50 border-emerald-500/40 text-emerald-700' 
+                : 'bg-rose-50 border-rose-500/40 text-rose-700'
             }`}>
               <div className="flex items-center space-x-2.5">
                 {resetNotice.type === 'success' ? (
@@ -737,22 +737,22 @@ const QuizManager = () => {
                 )}
                 <span>{resetNotice.message}</span>
               </div>
-              <button onClick={() => setResetNotice(null)} className="p-1 text-slate-400 hover:text-white">
+              <button onClick={() => setResetNotice(null)} className="p-1 text-slate-500 hover:text-indigo-950">
                 <X className="w-4 h-4" />
               </button>
             </div>
           )}
 
-          <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-            <div className="flex items-center space-x-3 pb-4 border-b border-slate-800">
+          <div className="bg-white/90 border border-purple-100 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+            <div className="flex items-center space-x-3 pb-4 border-b border-purple-100">
               <div className="w-10 h-10 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center border border-rose-500/20">
                 <RotateCcw className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base sm:text-lg font-black text-white">
+                <h2 className="text-base sm:text-lg font-black text-indigo-950">
                   Reset Student Quiz Attempt
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Allow a student to retake a Knowledge Check. Automatically deducts the earned XP to maintain leaderboard integrity.
                 </p>
               </div>
@@ -762,14 +762,14 @@ const QuizManager = () => {
               
               {/* Select Student */}
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-600 mb-1.5">
                   1. Select Student Profile *
                 </label>
                 <select
                   value={resetStudentId}
                   onChange={(e) => setResetStudentId(e.target.value)}
                   disabled={isLoadingStudents || studentsList.length === 0}
-                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white focus:outline-none focus:border-cyan-400 disabled:opacity-60"
+                  className="w-full px-3.5 py-2.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs font-semibold text-indigo-950 focus:outline-none focus:border-cyan-400 disabled:opacity-60"
                 >
                   {isLoadingStudents ? (
                     <option value="">Loading students...</option>
@@ -787,13 +787,13 @@ const QuizManager = () => {
 
               {/* Select Challenge */}
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-600 mb-1.5">
                   2. Select Contest Challenge Day *
                 </label>
                 <select
                   value={resetChallengeId}
                   onChange={(e) => setResetChallengeId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white focus:outline-none focus:border-cyan-400"
+                  className="w-full px-3.5 py-2.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs font-semibold text-indigo-950 focus:outline-none focus:border-cyan-400"
                 >
                   {challenges.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -805,34 +805,34 @@ const QuizManager = () => {
             </div>
 
             {/* Attempt Status Inspector Box */}
-            <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+            <div className="p-5 rounded-2xl bg-[#f7f6fd] border border-purple-100 space-y-4">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                 Attempt Status Inspection
               </span>
 
               {checkingAttempt ? (
-                <div className="py-6 flex items-center justify-center space-x-2 text-slate-400 text-xs">
-                  <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
+                <div className="py-6 flex items-center justify-center space-x-2 text-slate-500 text-xs">
+                  <Loader2 className="w-4 h-4 animate-spin text-purple-600" />
                   <span>Checking Supabase quiz_attempts records...</span>
                 </div>
               ) : foundAttempt ? (
                 <div className="space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/30">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-xl bg-emerald-50 border border-emerald-500/30">
                     <div className="flex items-center space-x-2.5">
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span className="text-xs font-bold text-emerald-300">
+                      <span className="text-xs font-bold text-emerald-600">
                         Active Attempt Found
                       </span>
                     </div>
                     <div className="flex items-center space-x-3 text-xs font-mono">
-                      <span className="text-slate-300">Score: <strong className="text-white">{foundAttempt.score} / {foundAttempt.total_questions || '?'}</strong></span>
-                      <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30">
+                      <span className="text-slate-600">Score: <strong className="text-indigo-950">{foundAttempt.score} / {foundAttempt.total_questions || '?'}</strong></span>
+                      <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-purple-700 font-bold border border-purple-200">
                         +{foundAttempt.score_xp ?? foundAttempt.points_earned ?? (foundAttempt.score * 20)} XP Awarded
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-amber-300 text-xs flex items-start space-x-2">
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-500/30 text-amber-300 text-xs flex items-start space-x-2">
                     <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                     <span>
                       Resetting will delete this attempt row and <strong>deduct {foundAttempt.score_xp ?? foundAttempt.points_earned ?? (foundAttempt.score * 20)} XP</strong> from the student's total point balance ({studentsList.find(s => s.id === resetStudentId)?.total_points ?? 0} XP) to prevent point inflation.
@@ -843,7 +843,7 @@ const QuizManager = () => {
                     type="button"
                     disabled={resetting}
                     onClick={handleResetStudentQuiz}
-                    className="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs font-extrabold shadow-lg shadow-rose-600/30 flex items-center justify-center space-x-2 transition disabled:opacity-50"
+                    className="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-indigo-950 text-xs font-extrabold shadow-lg shadow-rose-600/30 flex items-center justify-center space-x-2 transition disabled:opacity-50"
                   >
                     {resetting ? (
                       <>
@@ -860,7 +860,7 @@ const QuizManager = () => {
                 </div>
               ) : (
                 <div className="p-6 text-center space-y-2">
-                  <p className="text-xs font-semibold text-slate-400">
+                  <p className="text-xs font-semibold text-slate-500">
                     No completed quiz attempt found for this student on this challenge day.
                   </p>
                   <p className="text-[11px] text-slate-500">

@@ -671,12 +671,12 @@ const ChallengePlayground = () => {
   // Loading State
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-slate-950 flex flex-col items-center justify-center space-y-4 text-slate-300">
+      <div className="min-h-[calc(100vh-4rem)] bg-[#f7f6fd] flex flex-col items-center justify-center space-y-4 text-slate-600">
         <div className="relative flex items-center justify-center">
           <div className="w-16 h-16 rounded-full border-4 border-indigo-500/20 border-t-cyan-400 animate-spin" />
-          <Loader2 className="w-6 h-6 text-cyan-400 absolute animate-pulse" />
+          <Loader2 className="w-6 h-6 text-purple-600 absolute animate-pulse" />
         </div>
-        <p className="text-sm font-semibold text-slate-400 animate-pulse">
+        <p className="text-sm font-semibold text-slate-500 animate-pulse">
           Loading Day {dayNumber} Learning Loop...
         </p>
       </div>
@@ -686,20 +686,20 @@ const ChallengePlayground = () => {
   // Not Found / Error State
   if (error || !challenge) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-slate-950 flex items-center justify-center p-6">
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 max-w-md w-full text-center space-y-5 shadow-2xl">
+      <div className="min-h-[calc(100vh-4rem)] bg-[#f7f6fd] flex items-center justify-center p-6">
+        <div className="bg-white/90 border border-purple-100 rounded-3xl p-8 max-w-md w-full text-center space-y-5 shadow-2xl">
           <div className="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mx-auto text-rose-400">
             <AlertCircle className="w-7 h-7" />
           </div>
           <div>
-            <h2 className="text-xl font-black text-white">Challenge Not Found</h2>
-            <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+            <h2 className="text-xl font-black text-indigo-950">Challenge Not Found</h2>
+            <p className="text-xs text-slate-500 mt-2 leading-relaxed">
               {error || `Day ${dayNumber} challenge has not been published yet by the chapter administrators.`}
             </p>
           </div>
           <Link
             to="/student/contest"
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white text-xs font-bold shadow-md transition"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-indigo-950 text-xs font-bold shadow-md transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Return to Contest Hub</span>
@@ -714,17 +714,17 @@ const ChallengePlayground = () => {
   return (
     <div 
       onCopy={() => { internalClipboard.current = window.getSelection()?.toString() || ''; }}
-      className="min-h-[calc(100vh-4rem)] bg-slate-950 text-slate-100 flex flex-col"
+      className="min-h-[calc(100vh-4rem)] bg-[#f7f6fd] text-indigo-950 flex flex-col"
     >
       
       {/* Top Header Bar & Learning Loop Tab Switcher */}
-      <div className="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center justify-between gap-4 z-20">
+      <div className="border-b border-purple-100 bg-white/90 backdrop-blur-md px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center justify-between gap-4 z-20">
         
         {/* Left: Day info & Title */}
         <div className="flex items-center space-x-3">
           <Link
             to="/student/contest"
-            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition shrink-0"
+            className="p-1.5 rounded-lg bg-purple-50/80 hover:bg-slate-700 text-slate-500 hover:text-indigo-950 transition shrink-0"
             title="Back to Contest Hub"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -733,20 +733,20 @@ const ChallengePlayground = () => {
             <span className="text-xs font-black px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
               DAY {String(challenge.day_number).padStart(2, '0')}
             </span>
-            <h1 className="text-sm sm:text-base font-bold text-white truncate max-w-[200px] sm:max-w-md">
+            <h1 className="text-sm sm:text-base font-bold text-indigo-950 truncate max-w-[200px] sm:max-w-md">
               {challenge.title}
             </h1>
           </div>
         </div>
 
         {/* Center: Learning Loop 3-Step Tabs */}
-        <div className="flex items-center p-1 rounded-2xl bg-slate-950 border border-slate-800 self-center md:self-auto shadow-inner">
+        <div className="flex items-center p-1 rounded-2xl bg-[#f7f6fd] border border-purple-100 self-center md:self-auto shadow-inner">
           <button
             onClick={() => setLearningTab('lesson')}
             className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               learningTab === 'lesson'
-                ? 'bg-gradient-to-r from-rose-600 to-indigo-600 text-white shadow-md shadow-rose-600/30'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                ? 'bg-gradient-to-r from-rose-600 to-indigo-600 text-indigo-950 shadow-md shadow-rose-600/30'
+                : 'text-slate-500 hover:text-indigo-950 hover:bg-white/90'
             }`}
           >
             <Tv className="w-4 h-4" />
@@ -757,14 +757,14 @@ const ChallengePlayground = () => {
             onClick={() => setLearningTab('quiz')}
             className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all relative ${
               learningTab === 'quiz'
-                ? 'bg-gradient-to-r from-emerald-600 to-indigo-600 text-white shadow-md shadow-emerald-600/30'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                ? 'bg-gradient-to-r from-emerald-600 to-indigo-600 text-indigo-950 shadow-md shadow-emerald-600/30'
+                : 'text-slate-500 hover:text-indigo-950 hover:bg-white/90'
             }`}
           >
             <FileQuestion className="w-4 h-4" />
             <span>📝 Knowledge Check</span>
             {quizQuestions.length > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px] font-black">
+              <span className="ml-1 px-1.5 py-0.2 rounded-full bg-purple-50/80 text-[10px] font-black">
                 {quizQuestions.length}
               </span>
             )}
@@ -774,8 +774,8 @@ const ChallengePlayground = () => {
             onClick={() => setLearningTab('workspace')}
             className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               learningTab === 'workspace'
-                ? 'bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-md shadow-indigo-600/30'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-indigo-950 shadow-md shadow-indigo-600/30'
+                : 'text-slate-500 hover:text-indigo-950 hover:bg-white/90'
             }`}
           >
             <Code2 className="w-4 h-4" />
@@ -785,7 +785,7 @@ const ChallengePlayground = () => {
 
         {/* Right: Points & Difficulty */}
         <div className="hidden lg:flex items-center space-x-3">
-          <div className="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold">
+          <div className="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-purple-100/70 border border-purple-200 text-purple-700 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
             <span>+{challenge.points} XP</span>
           </div>
@@ -807,21 +807,21 @@ const ChallengePlayground = () => {
       {/* TAB 1: 📺 LESSON (YouTube Video Embed & Key Concept Overview) */}
       <div className={`flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto ${learningTab === 'lesson' ? 'block' : 'hidden'}`}>
         <div className="max-w-5xl mx-auto space-y-6">
-          <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div className="bg-white/90 border border-purple-100 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-purple-100 pb-5">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center space-x-1.5">
                   <Video className="w-4 h-4" />
                   <span>Day {challenge.day_number} Video Lecture</span>
                 </span>
-                <h2 className="text-xl sm:text-2xl font-black text-white mt-1">
+                <h2 className="text-xl sm:text-2xl font-black text-indigo-950 mt-1">
                   {challenge.title}
                 </h2>
               </div>
 
               <button
                 onClick={() => setLearningTab('quiz')}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center space-x-2 shadow-lg shadow-emerald-600/30 transition self-start sm:self-auto"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-indigo-950 text-xs font-bold flex items-center space-x-2 shadow-lg shadow-emerald-600/30 transition self-start sm:self-auto"
               >
                 <span>Take Knowledge Check</span>
                 <ChevronRight className="w-4 h-4" />
@@ -830,7 +830,7 @@ const ChallengePlayground = () => {
 
             {/* Video Player Frame */}
             {embedVideoUrl ? (
-              <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl">
+              <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-[#f7f6fd] border border-purple-100 shadow-2xl">
                 <iframe
                   src={embedVideoUrl}
                   title={`Day ${challenge.day_number} Video Lesson`}
@@ -840,24 +840,24 @@ const ChallengePlayground = () => {
                 />
               </div>
             ) : (
-              <div className="p-12 text-center bg-slate-950/70 border border-dashed border-slate-800 rounded-2xl space-y-3">
+              <div className="p-12 text-center bg-[#f7f6fd] border border-dashed border-purple-100 rounded-2xl space-y-3">
                 <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto border border-rose-500/20">
                   <Video className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-bold text-white">No Video Lecture Attached</h3>
-                <p className="text-xs text-slate-400 max-w-md mx-auto">
+                <h3 className="text-base font-bold text-indigo-950">No Video Lecture Attached</h3>
+                <p className="text-xs text-slate-500 max-w-md mx-auto">
                   A video lecture has not been assigned for this challenge yet. You can review the challenge requirements and proceed to the Knowledge Check or SQL Workspace!
                 </p>
                 <div className="pt-2 flex justify-center space-x-3">
                   <button
                     onClick={() => setLearningTab('quiz')}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-indigo-950 text-xs font-bold transition"
                   >
                     Go to Knowledge Check
                   </button>
                   <button
                     onClick={() => setLearningTab('workspace')}
-                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition"
+                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-indigo-950 text-xs font-bold transition"
                   >
                     Open SQL Workspace
                   </button>
@@ -866,12 +866,12 @@ const ChallengePlayground = () => {
             )}
 
             {/* Problem Overview Description */}
-            <div className="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-5 space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-2">
-                <BookOpen className="w-4 h-4 text-cyan-400" />
+            <div className="bg-[#f7f6fd] border border-purple-100 rounded-2xl p-5 space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center space-x-2">
+                <BookOpen className="w-4 h-4 text-purple-600" />
                 <span>Lecture Synopsis & SQL Target</span>
               </h3>
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+              <p className="text-xs sm:text-sm text-indigo-950 leading-relaxed whitespace-pre-line">
                 {challenge.description}
               </p>
             </div>
@@ -882,25 +882,25 @@ const ChallengePlayground = () => {
       {/* TAB 2: 📝 KNOWLEDGE CHECK (Interactive 10s Rapid-Fire MCQ Evaluation) */}
       <div className={`flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto ${learningTab === 'quiz' ? 'block' : 'hidden'}`}>
         <div className="max-w-4xl mx-auto space-y-6">
-          <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+          <div className="bg-white/90 border border-purple-100 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
             
             {/* Header / Score Banner */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-purple-100 pb-5">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center space-x-1.5">
                   <FileQuestion className="w-4 h-4" />
                   <span>Day {challenge.day_number} Knowledge Check</span>
                 </span>
-                <h2 className="text-xl sm:text-2xl font-black text-white mt-1">
+                <h2 className="text-xl sm:text-2xl font-black text-indigo-950 mt-1">
                   Validate Your SQL Mastery
                 </h2>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   Test your understanding under time pressure (10s per question) before writing SQL.
                 </p>
               </div>
 
               {quizSubmitted && quizScore && (
-                <div className="flex items-center space-x-3 px-4 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold shrink-0">
+                <div className="flex items-center space-x-3 px-4 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 text-xs font-bold shrink-0">
                   <Award className="w-5 h-5 text-emerald-400" />
                   <span>Score: {quizScore.correct} / {quizScore.total} ({quizScore.percentage}%) • +{quizScore.pointsEarned} XP</span>
                 </div>
@@ -909,7 +909,7 @@ const ChallengePlayground = () => {
 
             {/* Quiz Save Error Alert Banner */}
             {quizSaveError && (
-              <div className="p-4 rounded-2xl bg-rose-950/80 border border-rose-500/50 text-rose-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg animate-in slide-in-from-top duration-300">
+              <div className="p-4 rounded-2xl bg-rose-50 border border-rose-500/50 text-rose-700 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg animate-in slide-in-from-top duration-300">
                 <div className="flex items-center space-x-2.5">
                   <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
                   <span>{quizSaveError}</span>
@@ -920,7 +920,7 @@ const ChallengePlayground = () => {
                       type="button"
                       disabled={isSavingQuiz}
                       onClick={() => finalizeQuiz(quizAnswers)}
-                      className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center space-x-1"
+                      className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-indigo-950 text-xs font-bold transition flex items-center space-x-1"
                     >
                       {isSavingQuiz ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                       <span>Retry Saving Quiz</span>
@@ -929,7 +929,7 @@ const ChallengePlayground = () => {
                   <button
                     type="button"
                     onClick={() => setQuizSaveError(null)}
-                    className="px-3 py-1 rounded-lg bg-rose-900/80 hover:bg-rose-800 text-white text-xs font-bold transition"
+                    className="px-3 py-1 rounded-lg bg-rose-900/80 hover:bg-rose-800 text-indigo-950 text-xs font-bold transition"
                   >
                     Dismiss
                   </button>
@@ -940,18 +940,18 @@ const ChallengePlayground = () => {
             {quizLoading ? (
               <div className="py-20 flex flex-col items-center justify-center space-y-3">
                 <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-                <p className="text-xs text-slate-400">Loading knowledge check questions & attempt records...</p>
+                <p className="text-xs text-slate-500">Loading knowledge check questions & attempt records...</p>
               </div>
             ) : quizQuestions.length === 0 ? (
-              <div className="p-12 text-center bg-slate-950/70 border border-dashed border-slate-800 rounded-2xl space-y-3">
+              <div className="p-12 text-center bg-[#f7f6fd] border border-dashed border-purple-100 rounded-2xl space-y-3">
                 <FileQuestion className="w-10 h-10 text-slate-600 mx-auto" />
-                <h3 className="text-base font-bold text-white">No Quiz Questions Configured Yet</h3>
-                <p className="text-xs text-slate-400 max-w-md mx-auto">
+                <h3 className="text-base font-bold text-indigo-950">No Quiz Questions Configured Yet</h3>
+                <p className="text-xs text-slate-500 max-w-md mx-auto">
                   There are currently no quiz questions assigned to Day {challenge.day_number}. You can proceed directly to the SQL query workspace!
                 </p>
                 <button
                   onClick={() => setLearningTab('workspace')}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white text-xs font-bold shadow-md transition inline-flex items-center space-x-2"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-indigo-950 text-xs font-bold shadow-md transition inline-flex items-center space-x-2"
                 >
                   <span>Launch Commit2Query Workspace</span>
                   <ChevronRight className="w-4 h-4" />
@@ -960,17 +960,17 @@ const ChallengePlayground = () => {
             ) : quizSubmitted || quizAttempt ? (
               /* VIEW 1: LOCKED ATTEMPT REVIEW */
               <div className="space-y-6">
-                <div className="p-4 rounded-2xl bg-slate-950/90 border border-emerald-500/30 flex items-center justify-between">
+                <div className="p-4 rounded-2xl bg-[#f7f6fd] border border-emerald-500/30 flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/40 shrink-0">
                       <CheckCircle2 className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-white">
+                      <h4 className="text-xs font-bold text-indigo-950">
                         ✅ You have completed this quiz attempt
                       </h4>
-                      <p className="text-[11px] text-slate-400">
-                        Score: <strong className="text-emerald-300">{quizScore?.correct ?? 0} / {quizQuestions.length}</strong> ({quizScore?.percentage ?? 0}%) • Points Earned: <strong className="text-cyan-400">+{quizScore?.pointsEarned ?? 0} XP</strong>
+                      <p className="text-[11px] text-slate-500">
+                        Score: <strong className="text-emerald-600">{quizScore?.correct ?? 0} / {quizQuestions.length}</strong> ({quizScore?.percentage ?? 0}%) • Points Earned: <strong className="text-purple-600">+{quizScore?.pointsEarned ?? 0} XP</strong>
                       </p>
                     </div>
                   </div>
@@ -978,7 +978,7 @@ const ChallengePlayground = () => {
                   <button
                     type="button"
                     onClick={() => setLearningTab('workspace')}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-bold shadow-md transition flex items-center space-x-1.5 shrink-0"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-indigo-950 text-xs font-bold shadow-md transition flex items-center space-x-1.5 shrink-0"
                   >
                     <span>Proceed to Commit2Query</span>
                     <ChevronRight className="w-4 h-4" />
@@ -1006,24 +1006,24 @@ const ChallengePlayground = () => {
                         key={q.id}
                         className={`p-5 rounded-2xl border transition shadow-lg space-y-3 ${
                           isCorrect
-                            ? 'bg-emerald-950/20 border-emerald-500/40'
-                            : 'bg-rose-950/20 border-rose-500/40'
+                            ? 'bg-emerald-50 border-emerald-500/40'
+                            : 'bg-rose-50 border-rose-500/40'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center space-x-2">
-                            <span className="w-6 h-6 rounded-full bg-slate-800 text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">
+                            <span className="w-6 h-6 rounded-full bg-purple-50/80 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">
                               {qIdx + 1}
                             </span>
-                            <h3 className="text-sm font-bold text-white leading-snug">
+                            <h3 className="text-sm font-bold text-indigo-950 leading-snug">
                               {q.question}
                             </h3>
                           </div>
 
                           <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 ${
                             isCorrect
-                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                              : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                              ? 'bg-emerald-500/20 text-emerald-600 border border-emerald-500/30'
+                              : 'bg-rose-500/20 text-rose-600 border border-rose-500/30'
                           }`}>
                             {isCorrect ? 'Correct (+20 XP)' : isTimedOut ? 'Timed Out (0 XP)' : 'Incorrect (0 XP)'}
                           </span>
@@ -1035,11 +1035,11 @@ const ChallengePlayground = () => {
                             const isAnswerKey = correctIdx === optIdx;
                             const isSelected = selectedIdx === optIdx;
 
-                            let optStyle = 'bg-slate-950/40 border-slate-900 text-slate-500 opacity-60';
+                            let optStyle = 'bg-[#f7f6fd] border-slate-900 text-slate-500 opacity-60';
                             if (isAnswerKey) {
-                              optStyle = 'bg-emerald-950/60 border-emerald-500/60 text-emerald-200 font-bold ring-1 ring-emerald-500/40';
+                              optStyle = 'bg-emerald-50 border-emerald-500/60 text-emerald-700 font-bold ring-1 ring-emerald-500/40';
                             } else if (isSelected && !isAnswerKey) {
-                              optStyle = 'bg-rose-950/60 border-rose-500/60 text-rose-200 font-bold';
+                              optStyle = 'bg-rose-50 border-rose-500/60 text-rose-700 font-bold';
                             }
 
                             return (
@@ -1047,7 +1047,7 @@ const ChallengePlayground = () => {
                                 key={optIdx}
                                 className={`p-2.5 rounded-xl text-xs flex items-center space-x-2 border ${optStyle}`}
                               >
-                                <span className="w-5 h-5 rounded text-[10px] font-bold flex items-center justify-center bg-slate-800 text-slate-400 shrink-0">
+                                <span className="w-5 h-5 rounded text-[10px] font-bold flex items-center justify-center bg-purple-50/80 text-slate-500 shrink-0">
                                   {String.fromCharCode(65 + optIdx)}
                                 </span>
                                 <span className="flex-1 truncate">{opt}</span>
@@ -1057,8 +1057,8 @@ const ChallengePlayground = () => {
                         </div>
 
                         {q.explanation && (
-                          <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 space-y-1">
-                            <span className="font-bold text-cyan-300 uppercase text-[10px] tracking-wider block">
+                          <div className="p-3 rounded-xl bg-white/90 border border-purple-100 text-xs text-slate-600 space-y-1">
+                            <span className="font-bold text-purple-700 uppercase text-[10px] tracking-wider block">
                               💡 Explanation:
                             </span>
                             <p>{q.explanation}</p>
@@ -1071,40 +1071,40 @@ const ChallengePlayground = () => {
               </div>
             ) : !isQuizActive ? (
               /* VIEW 2: QUIZ START / RULES LOBBY */
-              <div className="p-8 text-center bg-slate-950/80 border border-slate-800 rounded-3xl space-y-6 shadow-2xl">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-indigo-600 flex items-center justify-center mx-auto text-white shadow-xl shadow-emerald-500/20">
+              <div className="p-8 text-center bg-[#f7f6fd] border border-purple-100 rounded-3xl space-y-6 shadow-2xl">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-indigo-600 flex items-center justify-center mx-auto text-indigo-950 shadow-xl shadow-emerald-500/20">
                   <FileQuestion className="w-8 h-8" />
                 </div>
 
                 <div className="space-y-2 max-w-md mx-auto">
-                  <h3 className="text-xl font-extrabold text-white">
+                  <h3 className="text-xl font-extrabold text-indigo-950">
                     Ready for the Rapid-Fire Challenge?
                   </h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
+                  <p className="text-xs text-slate-500 leading-relaxed">
                     Test your understanding of the concepts covered in Day {challenge.day_number}.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto text-left">
-                  <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-white/90 border border-purple-100 space-y-1">
                     <div className="flex items-center space-x-2 text-xs font-bold text-amber-400">
                       <span>⏱️ {challenge?.quiz_timer_seconds || 10}s Per Question</span>
                     </div>
-                    <p className="text-[11px] text-slate-400">Automatic advance when timer hits zero.</p>
+                    <p className="text-[11px] text-slate-500">Automatic advance when timer hits zero.</p>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-                    <div className="flex items-center space-x-2 text-xs font-bold text-cyan-400">
+                  <div className="p-3.5 rounded-2xl bg-white/90 border border-purple-100 space-y-1">
+                    <div className="flex items-center space-x-2 text-xs font-bold text-purple-600">
                       <span>⚡ 1-Time Attempt</span>
                     </div>
-                    <p className="text-[11px] text-slate-400">Score permanently counts towards leaderboard.</p>
+                    <p className="text-[11px] text-slate-500">Score permanently counts towards leaderboard.</p>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-white/90 border border-purple-100 space-y-1">
                     <div className="flex items-center space-x-2 text-xs font-bold text-emerald-400">
                       <span>🏆 +20 XP / Answer</span>
                     </div>
-                    <p className="text-[11px] text-slate-400">Up to +{quizQuestions.length * 20} bonus chapter XP.</p>
+                    <p className="text-[11px] text-slate-500">Up to +{quizQuestions.length * 20} bonus chapter XP.</p>
                   </div>
                 </div>
 
@@ -1112,7 +1112,7 @@ const ChallengePlayground = () => {
                   <button
                     type="button"
                     onClick={handleStartQuiz}
-                    className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-extrabold text-sm shadow-xl shadow-emerald-600/30 transition transform hover:scale-105 active:scale-95 inline-flex items-center space-x-2.5"
+                    className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-indigo-950 font-extrabold text-sm shadow-xl shadow-emerald-600/30 transition transform hover:scale-105 active:scale-95 inline-flex items-center space-x-2.5"
                   >
                     <span>Start Knowledge Check ({quizQuestions.length} Questions)</span>
                     <ChevronRight className="w-5 h-5" />
@@ -1124,12 +1124,12 @@ const ChallengePlayground = () => {
               <div className="space-y-6">
                 
                 {/* Stepper Top Bar with Timer */}
-                <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-950 border border-slate-800 shadow-inner">
+                <div className="flex items-center justify-between p-4 rounded-2xl bg-[#f7f6fd] border border-purple-100 shadow-inner">
                   <div className="flex items-center space-x-3">
                     <span className="px-3 py-1 rounded-xl bg-indigo-500/20 text-indigo-300 font-mono text-xs font-black">
                       Question {currentQuestionIdx + 1} of {quizQuestions.length}
                     </span>
-                    <div className="w-32 sm:w-48 h-2 rounded-full bg-slate-800 overflow-hidden">
+                    <div className="w-32 sm:w-48 h-2 rounded-full bg-purple-50/80 overflow-hidden">
                       <div 
                         className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-300"
                         style={{ width: `${((currentQuestionIdx + 1) / quizQuestions.length) * 100}%` }}
@@ -1140,10 +1140,10 @@ const ChallengePlayground = () => {
                   {/* Countdown Timer Display */}
                   <div className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-xl font-mono text-xs font-black border transition-all ${
                     timeLeft <= 3 
-                      ? 'bg-rose-500/20 border-rose-500/60 text-rose-300 animate-pulse shadow-lg shadow-rose-500/20'
+                      ? 'bg-rose-500/20 border-rose-500/60 text-rose-600 animate-pulse shadow-lg shadow-rose-500/20'
                       : timeLeft <= 6
                       ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
-                      : 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
+                      : 'bg-cyan-500/20 border-cyan-500/40 text-purple-700'
                   }`}>
                     <span>⏱️ {timeLeft}s remaining</span>
                   </div>
@@ -1158,12 +1158,12 @@ const ChallengePlayground = () => {
                   }
 
                   return (
-                    <div className="p-6 sm:p-8 rounded-3xl bg-slate-950/80 border border-slate-800 shadow-2xl space-y-6 animate-in fade-in zoom-in-95 duration-200">
+                    <div className="p-6 sm:p-8 rounded-3xl bg-[#f7f6fd] border border-purple-100 shadow-2xl space-y-6 animate-in fade-in zoom-in-95 duration-200">
                       <div className="flex items-start space-x-3">
-                        <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-600 text-white text-xs font-black flex items-center justify-center shrink-0 shadow-md">
+                        <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-indigo-950 text-xs font-black flex items-center justify-center shrink-0 shadow-md">
                           Q{currentQuestionIdx + 1}
                         </span>
-                        <h3 className="text-base sm:text-lg font-bold text-white leading-relaxed">
+                        <h3 className="text-base sm:text-lg font-bold text-indigo-950 leading-relaxed">
                           {q.question}
                         </h3>
                       </div>
@@ -1175,9 +1175,9 @@ const ChallengePlayground = () => {
                             key={optIdx}
                             type="button"
                             onClick={() => handleOptionSelect(optIdx)}
-                            className="p-4 rounded-2xl text-xs sm:text-sm font-semibold text-left flex items-center space-x-3 bg-slate-900 border border-slate-800 hover:border-cyan-400 hover:bg-slate-800/80 text-slate-200 hover:text-white transition shadow-md group active:scale-95"
+                            className="p-4 rounded-2xl text-xs sm:text-sm font-semibold text-left flex items-center space-x-3 bg-white/90 border border-purple-100 hover:border-cyan-400 hover:bg-purple-50/80 text-indigo-950 hover:text-indigo-950 transition shadow-md group active:scale-95"
                           >
-                            <span className="w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center bg-slate-800 text-slate-400 group-hover:bg-cyan-500 group-hover:text-slate-950 transition shrink-0">
+                            <span className="w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center bg-purple-50/80 text-slate-500 group-hover:bg-cyan-500 group-hover:text-slate-950 transition shrink-0">
                               {String.fromCharCode(65 + optIdx)}
                             </span>
                             <span className="flex-1 leading-snug">{opt}</span>
@@ -1210,7 +1210,7 @@ const ChallengePlayground = () => {
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-sm font-black text-emerald-300">
+                <span className="text-sm font-black text-emerald-600">
                   Challenge Solved Successfully!
                 </span>
                 <p className="text-xs text-emerald-400/80">
@@ -1230,23 +1230,23 @@ const ChallengePlayground = () => {
 
         {/* Engine Error Alert Banner */}
         {engineError && (
-          <div className="bg-rose-950/90 border-b border-rose-500/60 px-6 py-3 flex items-center justify-between text-rose-200 text-xs shadow-lg animate-in slide-in-from-top duration-300">
+          <div className="bg-rose-50 border-b border-rose-500/60 px-6 py-3 flex items-center justify-between text-rose-700 text-xs shadow-lg animate-in slide-in-from-top duration-300">
             <div className="flex items-center space-x-3">
               <div className="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/40 shrink-0">
                 <AlertCircle className="w-4 h-4" />
               </div>
               <div>
-                <span className="font-bold text-rose-300 block">
+                <span className="font-bold text-rose-600 block">
                   WebAssembly Engine Error Detected
                 </span>
-                <span className="text-[11px] text-rose-300/80 font-mono">
+                <span className="text-[11px] text-rose-600/80 font-mono">
                   {engineError}
                 </span>
               </div>
             </div>
             <button
               onClick={() => setEditorSubTab('console')}
-              className="px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-900 text-rose-200 border border-rose-500/40 text-xs font-bold transition shrink-0 ml-4"
+              className="px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-900 text-rose-700 border border-rose-500/40 text-xs font-bold transition shrink-0 ml-4"
             >
               View Console Logs
             </button>
@@ -1257,15 +1257,15 @@ const ChallengePlayground = () => {
         <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
           
           {/* LEFT PANE: Problem Context & Schema (40%) */}
-          <div className="w-full lg:w-[40%] border-b lg:border-b-0 lg:border-r border-slate-800/90 bg-slate-900/40 p-5 sm:p-6 overflow-y-auto space-y-6">
+          <div className="w-full lg:w-[40%] border-b lg:border-b-0 lg:border-r border-purple-100 bg-white/90 p-5 sm:p-6 overflow-y-auto space-y-6">
             
             {/* Problem Statement */}
             <div className="space-y-3">
-              <div className="flex items-center space-x-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
-                <Database className="w-4 h-4 text-cyan-400" />
+              <div className="flex items-center space-x-2 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <Database className="w-4 h-4 text-purple-600" />
                 <span>Problem Description</span>
               </div>
-              <div className="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-4 sm:p-5 text-sm text-slate-200 leading-relaxed whitespace-pre-line shadow-inner">
+              <div className="bg-[#f7f6fd] border border-purple-100 rounded-2xl p-4 sm:p-5 text-sm text-indigo-950 leading-relaxed whitespace-pre-line shadow-inner">
                 {challenge.description}
               </div>
             </div>
@@ -1296,17 +1296,17 @@ const ChallengePlayground = () => {
             {schemaData && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1.5">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center space-x-1.5">
                     <TableIcon className="w-4 h-4 text-indigo-400" />
                     <span>Table: `{schemaData.tableName}`</span>
                   </span>
                   <span className="text-[11px] text-slate-500 font-mono">WASM SQLite</span>
                 </div>
 
-                <div className="bg-slate-950 border border-slate-800/90 rounded-xl overflow-hidden shadow-lg">
+                <div className="bg-[#f7f6fd] border border-purple-100 rounded-xl overflow-hidden shadow-lg">
                   <div className="overflow-x-auto max-h-56">
                     <table className="w-full text-left text-xs font-mono">
-                      <thead className="bg-slate-900/90 text-cyan-400 border-b border-slate-800 sticky top-0">
+                      <thead className="bg-white/90 text-purple-600 border-b border-purple-100 sticky top-0">
                         <tr>
                           {schemaData.columns.map((col, idx) => (
                             <th key={idx} className="py-2.5 px-3 font-semibold whitespace-nowrap">
@@ -1315,9 +1315,9 @@ const ChallengePlayground = () => {
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                      <tbody className="divide-y divide-slate-800/60 text-slate-600">
                         {schemaData.sampleRows.map((row, rIdx) => (
-                          <tr key={rIdx} className="hover:bg-slate-900/50 transition">
+                          <tr key={rIdx} className="hover:bg-white/90 transition">
                             {row.map((cell, cIdx) => (
                               <td key={cIdx} className="py-2 px-3 whitespace-nowrap">
                                 {cell === null ? <span className="text-slate-500 italic">NULL</span> : String(cell)}
@@ -1335,11 +1335,11 @@ const ChallengePlayground = () => {
             {/* Schema Hint context */}
             {challenge.schema_hint && (
               <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1.5">
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center space-x-1.5">
                   <HelpCircle className="w-4 h-4 text-amber-400" />
                   <span>Schema Context</span>
                 </span>
-                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-cyan-300">
+                <div className="p-3 rounded-xl bg-[#f7f6fd] border border-purple-100 text-xs font-mono text-purple-700">
                   {challenge.schema_hint}
                 </div>
               </div>
@@ -1347,16 +1347,16 @@ const ChallengePlayground = () => {
           </div>
 
           {/* RIGHT PANE: Code Editor & Terminal (60%) */}
-          <div className="w-full lg:w-[60%] flex flex-col bg-slate-950 justify-between">
+          <div className="w-full lg:w-[60%] flex flex-col bg-[#f7f6fd] justify-between">
             
             {/* Top Editor Toolbar & Action Buttons */}
-            <div className="bg-slate-900/90 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
+            <div className="bg-white/90 border-b border-purple-100 px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center space-x-3">
                 <div className="flex items-center space-x-1.5">
                   <span className="w-3 h-3 rounded-full bg-rose-500/80" />
                   <span className="w-3 h-3 rounded-full bg-amber-500/80" />
                   <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                  <span className="ml-2 text-xs font-mono text-slate-400 font-semibold">
+                  <span className="ml-2 text-xs font-mono text-slate-500 font-semibold">
                     query.sql
                   </span>
                 </div>
@@ -1366,12 +1366,12 @@ const ChallengePlayground = () => {
                   title={isSqlLocked ? 'Time expired: SQL Editor is locked' : 'SQL Workspace Challenge Timer'}
                   className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold flex items-center space-x-1.5 border transition-all ${
                     isSqlLocked
-                      ? 'bg-rose-950/80 text-rose-300 border-rose-500/60 shadow-lg shadow-rose-950/40'
+                      ? 'bg-rose-50 text-rose-600 border-rose-500/60 shadow-lg shadow-rose-950/40'
                       : sqlTimeLeft <= 60
                       ? 'bg-rose-500/20 text-rose-400 border-rose-500/50 animate-pulse'
                       : sqlTimeLeft <= 120
                       ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                      : 'bg-slate-800/90 text-cyan-300 border-slate-700/80'
+                      : 'bg-purple-50/80 text-purple-700 border-purple-200'
                   }`}
                 >
                   <Clock className="w-3.5 h-3.5" />
@@ -1384,7 +1384,7 @@ const ChallengePlayground = () => {
                   onClick={handleEditorReset}
                   disabled={isSqlLocked}
                   title="Reset to Starter Code"
-                  className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-2 rounded-lg bg-purple-50/80 hover:bg-slate-700 text-slate-500 hover:text-indigo-950 transition disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -1394,20 +1394,20 @@ const ChallengePlayground = () => {
                   disabled={isRunning || !engineReady || Boolean(engineError) || isSqlLocked}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold shadow flex items-center space-x-1.5 transition ${
                     isSqlLocked
-                      ? 'bg-slate-800/60 text-slate-500 border border-slate-800 cursor-not-allowed opacity-50'
+                      ? 'bg-purple-50/80 text-slate-500 border border-purple-100 cursor-not-allowed opacity-50'
                       : engineError
-                      ? 'bg-rose-950/60 text-rose-300 border border-rose-500/50 cursor-not-allowed opacity-90'
-                      : 'bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 disabled:opacity-50'
+                      ? 'bg-rose-50 text-rose-600 border border-rose-500/50 cursor-not-allowed opacity-90'
+                      : 'bg-purple-50/80 hover:bg-slate-700 text-indigo-950 hover:text-indigo-950 border border-purple-200 disabled:opacity-50'
                   }`}
                 >
                   {isRunning ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-400" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-purple-600" />
                   ) : engineError ? (
                     <AlertCircle className="w-3.5 h-3.5 text-rose-400" />
                   ) : !engineReady ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-400" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-500" />
                   ) : (
-                    <Play className="w-3.5 h-3.5 text-cyan-400 fill-cyan-400" />
+                    <Play className="w-3.5 h-3.5 text-purple-600 fill-cyan-400" />
                   )}
                   <span>
                     {isSqlLocked
@@ -1427,25 +1427,25 @@ const ChallengePlayground = () => {
                   disabled={isRunning || !engineReady || Boolean(engineError) || isSqlLocked || isEventClosed}
                   className={`px-4 py-1.5 rounded-lg text-xs font-bold shadow-lg flex items-center space-x-1.5 transition ${
                     isEventClosed
-                      ? 'bg-rose-950/80 text-rose-300 border border-rose-500/60 cursor-not-allowed opacity-90'
+                      ? 'bg-rose-50 text-rose-600 border border-rose-500/60 cursor-not-allowed opacity-90'
                       : isSqlLocked
-                      ? 'bg-slate-800/60 text-slate-500 border border-slate-800 cursor-not-allowed opacity-50'
+                      ? 'bg-purple-50/80 text-slate-500 border border-purple-100 cursor-not-allowed opacity-50'
                       : engineError
-                      ? 'bg-rose-950/60 text-rose-300 border border-rose-500/50 cursor-not-allowed opacity-90'
-                      : 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white shadow-emerald-600/30 disabled:opacity-50'
+                      ? 'bg-rose-50 text-rose-600 border border-rose-500/50 cursor-not-allowed opacity-90'
+                      : 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-indigo-950 shadow-emerald-600/30 disabled:opacity-50'
                   }`}
                   title={isEventClosed ? 'Submissions are disabled: 21-Day program is closed' : 'Submit Solution'}
                 >
                   {isRunning ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-950" />
                   ) : isEventClosed ? (
                     <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
                   ) : engineError ? (
                     <AlertCircle className="w-3.5 h-3.5 text-rose-400" />
                   ) : !engineReady ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-950" />
                   ) : (
-                    <Send className="w-3.5 h-3.5 text-white" />
+                    <Send className="w-3.5 h-3.5 text-indigo-950" />
                   )}
                   <span>
                     {isEventClosed
@@ -1470,7 +1470,7 @@ const ChallengePlayground = () => {
               className="flex-1 min-h-[260px] bg-[#282c34] overflow-y-auto relative"
             >
               {isSqlLocked && (
-                <div className="absolute top-3 right-3 z-10 px-3 py-1 rounded-lg bg-rose-950/90 border border-rose-500/60 text-rose-300 text-xs font-bold flex items-center space-x-1.5 shadow-lg backdrop-blur-md">
+                <div className="absolute top-3 right-3 z-10 px-3 py-1 rounded-lg bg-rose-50 border border-rose-500/60 text-rose-600 text-xs font-bold flex items-center space-x-1.5 shadow-lg backdrop-blur-md">
                   <AlertCircle className="w-3.5 h-3.5 text-rose-400" />
                   <span>Editor Locked (Time Expired)</span>
                 </div>
@@ -1488,17 +1488,17 @@ const ChallengePlayground = () => {
             </div>
 
             {/* Bottom Tabbed Terminal Results Area */}
-            <div className="h-64 border-t border-slate-800/90 bg-slate-900/95 flex flex-col">
+            <div className="h-64 border-t border-purple-100 bg-white/90 flex flex-col">
               
               {/* Sub-tab Navigation Headers */}
-              <div className="flex items-center justify-between border-b border-slate-800 px-4 bg-slate-950/60">
+              <div className="flex items-center justify-between border-b border-purple-100 px-4 bg-[#f7f6fd]">
                 <div className="flex items-center space-x-1">
                   <button
                     onClick={() => setEditorSubTab('output')}
                     className={`px-3 py-2 text-xs font-bold border-b-2 transition flex items-center space-x-1.5 ${
                       editorSubTab === 'output'
-                        ? 'border-cyan-400 text-cyan-400'
-                        : 'border-transparent text-slate-400 hover:text-slate-200'
+                        ? 'border-cyan-400 text-purple-600'
+                        : 'border-transparent text-slate-500 hover:text-indigo-950'
                     }`}
                   >
                     <TableIcon className="w-3.5 h-3.5" />
@@ -1510,7 +1510,7 @@ const ChallengePlayground = () => {
                     className={`px-3 py-2 text-xs font-bold border-b-2 transition flex items-center space-x-1.5 ${
                       editorSubTab === 'expected'
                         ? 'border-amber-400 text-amber-400'
-                        : 'border-transparent text-slate-400 hover:text-slate-200'
+                        : 'border-transparent text-slate-500 hover:text-indigo-950'
                     }`}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1522,7 +1522,7 @@ const ChallengePlayground = () => {
                     className={`px-3 py-2 text-xs font-bold border-b-2 transition flex items-center space-x-1.5 ${
                       editorSubTab === 'console'
                         ? 'border-indigo-400 text-indigo-300'
-                        : 'border-transparent text-slate-400 hover:text-slate-200'
+                        : 'border-transparent text-slate-500 hover:text-indigo-950'
                     }`}
                   >
                     <TerminalIcon className="w-3.5 h-3.5" />
@@ -1543,7 +1543,7 @@ const ChallengePlayground = () => {
                 {editorSubTab === 'output' && (
                   <div>
                     {results?.error ? (
-                      <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300 space-y-1">
+                      <div className="p-3 rounded-xl bg-rose-50 border border-rose-500/40 text-rose-600 space-y-1">
                         <div className="font-bold flex items-center space-x-1.5">
                           <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
                           <span>PostgreSQL Query Execution Error</span>
@@ -1551,8 +1551,8 @@ const ChallengePlayground = () => {
                         <p className="text-[11px] leading-relaxed">{results.error}</p>
                       </div>
                     ) : results?.studentOutput?.values?.length > 0 ? (
-                      <table className="w-full text-left border border-slate-800">
-                        <thead className="bg-slate-950 text-cyan-400 border-b border-slate-800 sticky top-0">
+                      <table className="w-full text-left border border-purple-100">
+                        <thead className="bg-[#f7f6fd] text-purple-600 border-b border-purple-100 sticky top-0">
                           <tr>
                             {results.studentOutput.columns.map((col, idx) => (
                               <th key={idx} className="py-2 px-3 whitespace-nowrap">
@@ -1561,9 +1561,9 @@ const ChallengePlayground = () => {
                             ))}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                        <tbody className="divide-y divide-slate-800/60 text-slate-600">
                           {results.studentOutput.values.map((row, rIdx) => (
-                            <tr key={rIdx} className="hover:bg-slate-800/40">
+                            <tr key={rIdx} className="hover:bg-purple-50/80">
                               {row.map((cell, cIdx) => (
                                 <td key={cIdx} className="py-1.5 px-3 whitespace-nowrap">
                                   {cell === null ? <span className="text-slate-500 italic">NULL</span> : String(cell)}
@@ -1587,8 +1587,8 @@ const ChallengePlayground = () => {
                 {editorSubTab === 'expected' && (
                   <div>
                     {results?.expectedOutput?.values?.length > 0 ? (
-                      <table className="w-full text-left border border-slate-800">
-                        <thead className="bg-slate-950 text-amber-400 border-b border-slate-800 sticky top-0">
+                      <table className="w-full text-left border border-purple-100">
+                        <thead className="bg-[#f7f6fd] text-amber-400 border-b border-purple-100 sticky top-0">
                           <tr>
                             {results.expectedOutput.columns.map((col, idx) => (
                               <th key={idx} className="py-2 px-3 whitespace-nowrap">
@@ -1597,9 +1597,9 @@ const ChallengePlayground = () => {
                             ))}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                        <tbody className="divide-y divide-slate-800/60 text-slate-600">
                           {results.expectedOutput.values.map((row, rIdx) => (
-                            <tr key={rIdx} className="hover:bg-slate-800/40">
+                            <tr key={rIdx} className="hover:bg-purple-50/80">
                               {row.map((cell, cIdx) => (
                                 <td key={cIdx} className="py-1.5 px-3 whitespace-nowrap">
                                   {cell === null ? <span className="text-slate-500 italic">NULL</span> : String(cell)}
@@ -1628,12 +1628,12 @@ const ChallengePlayground = () => {
                           key={idx}
                           className={`p-2.5 rounded-xl text-xs leading-relaxed flex items-start space-x-2.5 ${
                             log.type === 'error'
-                              ? 'bg-rose-950/50 text-rose-200 border border-rose-500/40 shadow-sm'
+                              ? 'bg-rose-50 text-rose-700 border border-rose-500/40 shadow-sm'
                               : log.type === 'warn'
-                              ? 'bg-amber-950/50 text-amber-200 border border-amber-500/40 shadow-sm'
+                              ? 'bg-amber-50 text-amber-200 border border-amber-500/40 shadow-sm'
                               : log.type === 'success'
-                              ? 'bg-emerald-950/50 text-emerald-200 border border-emerald-500/40 shadow-sm'
-                              : 'bg-slate-950/80 text-slate-300 border border-slate-800'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-500/40 shadow-sm'
+                              : 'bg-[#f7f6fd] text-slate-600 border border-purple-100'
                           }`}
                         >
                           {log.type === 'error' ? (
@@ -1643,7 +1643,7 @@ const ChallengePlayground = () => {
                           ) : log.type === 'success' ? (
                             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                           ) : (
-                            <TerminalIcon className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                            <TerminalIcon className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
                           )}
                           <span className="break-all flex-1 whitespace-pre-wrap">{log.text}</span>
                         </div>

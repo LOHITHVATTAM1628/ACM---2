@@ -304,22 +304,22 @@ const ChallengeManager = () => {
     <div className="space-y-8 animate-in fade-in duration-300">
       
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/80 border border-slate-800 p-5 sm:p-6 rounded-3xl backdrop-blur-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/90 border border-purple-100 p-5 sm:p-6 rounded-3xl backdrop-blur-xl">
         <div>
           <div className="flex items-center space-x-2.5 mb-1">
-            <span className="p-2 rounded-xl bg-gradient-to-tr from-rose-600 to-indigo-600 text-white shadow-md">
+            <span className="p-2 rounded-xl bg-gradient-to-tr from-rose-600 to-indigo-600 text-indigo-950 shadow-md">
               <Terminal className="w-5 h-5" />
             </span>
-            <h1 className="text-xl sm:text-2xl font-black text-white">
+            <h1 className="text-xl sm:text-2xl font-black text-indigo-950">
               21-Day SQL Challenge Management
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-500">
             Author 4-part daily curriculum: Video Lesson, Knowledge Check, WebAssembly SQL Sandbox, and LeetCode link.
           </p>
         </div>
 
-        <span className="px-3.5 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-bold flex items-center space-x-1.5 self-start sm:self-auto">
+        <span className="px-3.5 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 text-xs font-bold flex items-center space-x-1.5 self-start sm:self-auto">
           <Trophy className="w-4 h-4 text-rose-400" />
           <span>{challenges.length} of 21 Published</span>
         </span>
@@ -328,13 +328,13 @@ const ChallengeManager = () => {
       {/* Notice Banner */}
       {notice && (
         <div className={`p-4 rounded-2xl border flex items-center justify-between text-xs sm:text-sm font-semibold animate-in fade-in duration-200 ${
-          notice.type === 'success' ? 'bg-teal-950/80 border-teal-500/40 text-teal-200' : 'bg-rose-950/80 border-rose-500/40 text-rose-200'
+          notice.type === 'success' ? 'bg-teal-950/80 border-teal-500/40 text-teal-200' : 'bg-rose-50 border-rose-500/40 text-rose-700'
         }`}>
           <div className="flex items-center space-x-2.5">
             {notice.type === 'success' ? <CheckCircle2 className="w-5 h-5 text-teal-400 shrink-0" /> : <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />}
             <span>{notice.text}</span>
           </div>
-          <button onClick={() => setNotice(null)} className="p-1 text-slate-400 hover:text-white">
+          <button onClick={() => setNotice(null)} className="p-1 text-slate-500 hover:text-indigo-950">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -344,13 +344,13 @@ const ChallengeManager = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
         {/* Left Column: Form */}
-        <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl backdrop-blur-xl sticky top-6">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
+        <div className="lg:col-span-6 bg-white/90 border border-purple-100 rounded-3xl p-6 sm:p-7 shadow-2xl backdrop-blur-xl sticky top-6">
+          <div className="flex items-center justify-between pb-4 border-b border-purple-100 mb-5">
             <div className="flex items-center space-x-2">
               <div className="w-8 h-8 rounded-xl bg-rose-600/20 text-rose-400 flex items-center justify-center font-bold">
                 {isEditing ? <Edit3 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
               </div>
-              <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+              <h2 className="text-sm font-bold text-indigo-950 uppercase tracking-wider">
                 {isEditing ? `Edit Day ${formData.day_number} Challenge` : 'Add New SQL Challenge'}
               </h2>
             </div>
@@ -358,7 +358,7 @@ const ChallengeManager = () => {
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs font-semibold flex items-center space-x-1"
+                className="px-2.5 py-1 rounded-lg bg-purple-50/80 hover:bg-slate-700 text-slate-500 hover:text-indigo-950 text-xs font-semibold flex items-center space-x-1"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Cancel</span>
@@ -369,7 +369,7 @@ const ChallengeManager = () => {
           <form onSubmit={handleSubmit} className="space-y-6">
             
             {/* GROUP 1: Basic Challenge Info */}
-            <div className="space-y-3.5 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+            <div className="space-y-3.5 p-4 rounded-2xl bg-[#f7f6fd] border border-purple-100">
               <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-wider flex items-center space-x-1.5">
                 <Info className="w-3.5 h-3.5" />
                 <span>1. Basic Challenge Info</span>
@@ -377,7 +377,7 @@ const ChallengeManager = () => {
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Day *</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Day *</label>
                   <input
                     type="number"
                     min="1"
@@ -386,16 +386,16 @@ const ChallengeManager = () => {
                     value={formData.day_number}
                     onChange={(e) => setFormData({ ...formData, day_number: e.target.value })}
                     placeholder="1-21"
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm font-bold text-white focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3 py-2 bg-[#f7f6fd] border border-purple-100 rounded-xl text-sm font-bold text-indigo-950 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Difficulty</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Difficulty</label>
                   <select
                     value={formData.difficulty}
                     onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3 py-2 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs font-bold text-indigo-950 focus:outline-none focus:border-cyan-400"
                   >
                     <option value="Easy">Easy</option>
                     <option value="Medium">Medium</option>
@@ -404,7 +404,7 @@ const ChallengeManager = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">XP Points *</label>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">XP Points *</label>
                   <input
                     type="number"
                     min="10"
@@ -412,12 +412,12 @@ const ChallengeManager = () => {
                     required
                     value={formData.points}
                     onChange={(e) => setFormData({ ...formData, points: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm font-bold text-white focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3 py-2 bg-[#f7f6fd] border border-purple-100 rounded-xl text-sm font-bold text-indigo-950 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1" title="Countdown timer per MCQ question in seconds">
+                  <label className="block text-xs font-semibold text-slate-600 mb-1" title="Countdown timer per MCQ question in seconds">
                     Quiz Timer (s) *
                   </label>
                   <input
@@ -429,13 +429,13 @@ const ChallengeManager = () => {
                     value={formData.quiz_timer_seconds}
                     onChange={(e) => setFormData({ ...formData, quiz_timer_seconds: e.target.value })}
                     placeholder="10"
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm font-bold text-cyan-300 focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3 py-2 bg-[#f7f6fd] border border-purple-100 rounded-xl text-sm font-bold text-purple-700 focus:outline-none focus:border-cyan-400"
                     title="Quiz timer duration per question in seconds"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1" title="Countdown timer for SQL Editor in seconds (e.g. 300s = 5m)">
+                  <label className="block text-xs font-semibold text-slate-600 mb-1" title="Countdown timer for SQL Editor in seconds (e.g. 300s = 5m)">
                     SQL Timer (s) *
                   </label>
                   <input
@@ -447,39 +447,39 @@ const ChallengeManager = () => {
                     value={formData.sql_timer_seconds}
                     onChange={(e) => setFormData({ ...formData, sql_timer_seconds: e.target.value })}
                     placeholder="300"
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 bg-[#f7f6fd] border border-purple-100 rounded-xl text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-400"
                     title="SQL Workspace countdown timer duration in seconds"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Challenge Title *</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Challenge Title *</label>
                 <input
                   type="text"
                   required
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="e.g. Aggregations & GROUP BY Categories"
-                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-400"
+                  className="w-full px-3.5 py-2 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs text-indigo-950 focus:outline-none focus:border-cyan-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Description & Goal *</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Description & Goal *</label>
                 <textarea
                   rows={3}
                   required
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Describe problem statement and expected output schema..."
-                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-400 leading-relaxed"
+                  className="w-full px-3.5 py-2 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs text-indigo-950 focus:outline-none focus:border-cyan-400 leading-relaxed"
                 />
               </div>
             </div>
 
             {/* GROUP 2: External Resources & Links */}
-            <div className="space-y-3.5 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+            <div className="space-y-3.5 p-4 rounded-2xl bg-[#f7f6fd] border border-purple-100">
               <span className="text-[11px] font-bold text-rose-400 uppercase tracking-wider flex items-center space-x-1.5">
                 <Link2 className="w-3.5 h-3.5" />
                 <span>2. External Resources & Links</span>
@@ -487,22 +487,22 @@ const ChallengeManager = () => {
 
               {/* YouTube Video URL */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center space-x-1.5">
+                <label className="block text-xs font-semibold text-slate-600 mb-1 flex items-center space-x-1.5">
                   <Video className="w-3.5 h-3.5 text-rose-400" />
-                  <span>YouTube Video URL (<code className="text-rose-300 font-mono">video_url</code>)</span>
+                  <span>YouTube Video URL (<code className="text-rose-600 font-mono">video_url</code>)</span>
                 </label>
                 <input
                   type="url"
                   value={formData.video_url}
                   onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
                   placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
-                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                  className="w-full px-3.5 py-2 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs text-indigo-950 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
                 />
               </div>
 
               {/* LeetCode Practice URL */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center space-x-1.5">
+                <label className="block text-xs font-semibold text-slate-600 mb-1 flex items-center space-x-1.5">
                   <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
                   <span>LeetCode URL (<code className="text-amber-300 font-mono">leetcode_url</code>)</span>
                 </label>
@@ -511,22 +511,22 @@ const ChallengeManager = () => {
                   value={formData.leetcode_url}
                   onChange={(e) => setFormData({ ...formData, leetcode_url: e.target.value })}
                   placeholder="https://leetcode.com/problems/..."
-                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                  className="w-full px-3.5 py-2 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs text-indigo-950 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
                 />
               </div>
             </div>
 
             {/* GROUP 3: WebAssembly SQL Engine */}
-            <div className="space-y-3.5 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
-              <span className="text-[11px] font-bold text-cyan-400 uppercase tracking-wider flex items-center space-x-1.5">
+            <div className="space-y-3.5 p-4 rounded-2xl bg-[#f7f6fd] border border-purple-100">
+              <span className="text-[11px] font-bold text-purple-600 uppercase tracking-wider flex items-center space-x-1.5">
                 <Cpu className="w-3.5 h-3.5" />
                 <span>3. WebAssembly SQL Engine</span>
               </span>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center space-x-1">
-                    <Database className="w-3.5 h-3.5 text-cyan-400" />
+                  <label className="text-xs font-semibold text-slate-600 flex items-center space-x-1">
+                    <Database className="w-3.5 h-3.5 text-purple-600" />
                     <span>Schema Setup (init_sql) *</span>
                   </label>
                   <span className="text-[10px] text-slate-500 font-mono">SQLite In-Memory</span>
@@ -536,13 +536,13 @@ const ChallengeManager = () => {
                   required
                   value={formData.init_sql}
                   onChange={(e) => setFormData({ ...formData, init_sql: e.target.value })}
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-400"
+                  className="w-full p-2.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs font-mono text-purple-700 focus:outline-none focus:border-cyan-400"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center space-x-1">
+                  <label className="text-xs font-semibold text-slate-600 flex items-center space-x-1">
                     <Code2 className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Expected Answer (solution_query) *</span>
                   </label>
@@ -550,9 +550,9 @@ const ChallengeManager = () => {
                     type="button"
                     onClick={handleTestWasm}
                     disabled={isTestingWasm}
-                    className="px-2 py-0.5 rounded bg-indigo-600/30 text-indigo-300 text-[10px] font-bold inline-flex items-center space-x-1 hover:bg-indigo-600/50 transition"
+                    className="px-2 py-0.5 rounded bg-indigo-600/30 text-purple-600 text-[10px] font-bold inline-flex items-center space-x-1 hover:bg-indigo-600/50 transition"
                   >
-                    {isTestingWasm ? <Loader2 className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3 text-cyan-400" />}
+                    {isTestingWasm ? <Loader2 className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3 text-purple-600" />}
                     <span>Test WASM</span>
                   </button>
                 </div>
@@ -561,13 +561,13 @@ const ChallengeManager = () => {
                   required
                   value={formData.solution_query}
                   onChange={(e) => setFormData({ ...formData, solution_query: e.target.value })}
-                  className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-400"
+                  className="w-full p-2.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs font-mono text-emerald-600 focus:outline-none focus:border-emerald-400"
                 />
               </div>
 
               {wasmResult && (
                 <div className={`p-3 rounded-xl text-xs border ${
-                  wasmResult.error ? 'bg-rose-950/40 border-rose-500/40 text-rose-300' : 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300'
+                  wasmResult.error ? 'bg-rose-50 border-rose-500/40 text-rose-600' : 'bg-emerald-50 border-emerald-500/40 text-emerald-600'
                 }`}>
                   <div className="font-bold flex items-center space-x-1.5 mb-1">
                     {wasmResult.error ? <AlertCircle className="w-3.5 h-3.5" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -576,7 +576,7 @@ const ChallengeManager = () => {
                   {wasmResult.error ? (
                     <p className="font-mono text-[11px]">{wasmResult.error}</p>
                   ) : (
-                    <p className="text-[11px] text-slate-300 font-mono">
+                    <p className="text-[11px] text-slate-600 font-mono">
                       Columns: {wasmResult.studentOutput?.columns?.join(', ')} ({wasmResult.studentOutput?.values?.length} rows)
                     </p>
                   )}
@@ -588,7 +588,7 @@ const ChallengeManager = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex-1 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 shadow-md shadow-rose-600/30 flex items-center justify-center space-x-2 transition disabled:opacity-50"
+                className="flex-1 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-indigo-950 bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 shadow-md shadow-rose-600/30 flex items-center justify-center space-x-2 transition disabled:opacity-50"
               >
                 {submitting ? (
                   <>
@@ -606,7 +606,7 @@ const ChallengeManager = () => {
               <button
                 type="button"
                 onClick={handleReset}
-                className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700 transition"
+                className="p-2.5 rounded-xl bg-purple-50/80 hover:bg-slate-700 text-slate-500 hover:text-indigo-950 border border-purple-200 transition"
                 title="Reset form"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -617,8 +617,8 @@ const ChallengeManager = () => {
 
         {/* Right Column: Existing Challenges List */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
-            <h2 className="text-xs font-bold text-white uppercase tracking-wider">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/90 border border-purple-100 p-4 rounded-2xl">
+            <h2 className="text-xs font-bold text-indigo-950 uppercase tracking-wider">
               Live Challenges ({challenges.length})
             </h2>
 
@@ -629,20 +629,20 @@ const ChallengeManager = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search challenges..."
-                className="w-full pl-8 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                className="w-full pl-8 pr-3 py-1.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs text-indigo-950 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
               />
             </div>
           </div>
 
           {loading ? (
-            <div className="py-20 flex flex-col items-center justify-center space-y-3 bg-slate-900/40 border border-slate-800 rounded-3xl">
+            <div className="py-20 flex flex-col items-center justify-center space-y-3 bg-white/90 border border-purple-100 rounded-3xl">
               <Loader2 className="w-8 h-8 text-rose-500 animate-spin" />
-              <p className="text-xs text-slate-400">Loading from Supabase...</p>
+              <p className="text-xs text-slate-500">Loading from Supabase...</p>
             </div>
           ) : filteredChallenges.length === 0 ? (
-            <div className="p-12 text-center bg-slate-900/40 border border-dashed border-slate-800 rounded-3xl space-y-2">
+            <div className="p-12 text-center bg-white/90 border border-dashed border-purple-100 rounded-3xl space-y-2">
               <Database className="w-8 h-8 text-slate-600 mx-auto" />
-              <h3 className="text-xs font-bold text-slate-300">No Challenges Found</h3>
+              <h3 className="text-xs font-bold text-slate-600">No Challenges Found</h3>
               <p className="text-[11px] text-slate-500">Use the form on the left to author daily challenges.</p>
             </div>
           ) : (
@@ -654,15 +654,15 @@ const ChallengeManager = () => {
                 return (
                   <div
                     key={c.id || c.day_number}
-                    className={`bg-slate-900/90 border rounded-2xl p-4 transition flex items-center justify-between gap-3 shadow-lg ${
+                    className={`bg-white/90 border rounded-2xl p-4 transition flex items-center justify-between gap-3 shadow-lg ${
                       isCurrent
-                        ? 'border-cyan-400 bg-slate-900 ring-1 ring-cyan-400/40'
-                        : 'border-slate-800/90 hover:border-slate-700'
+                        ? 'border-cyan-400 bg-white/90 ring-1 ring-cyan-400/40'
+                        : 'border-purple-100 hover:border-purple-200'
                     }`}
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center space-x-2 flex-wrap gap-1">
-                        <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-black">
+                        <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-purple-600 border border-indigo-500/30 text-xs font-black">
                           Day {c.day_number}
                         </span>
                         <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
@@ -670,7 +670,7 @@ const ChallengeManager = () => {
                         }`}>
                           {c.difficulty}
                         </span>
-                        <span className="text-[10px] font-semibold text-cyan-300">
+                        <span className="text-[10px] font-semibold text-purple-700">
                           +{c.points} XP
                         </span>
                         {c.video_url && (
@@ -686,8 +686,8 @@ const ChallengeManager = () => {
                           </span>
                         )}
                       </div>
-                      <h3 className="text-xs sm:text-sm font-bold text-white truncate">{c.title}</h3>
-                      <p className="text-[11px] text-slate-400 line-clamp-1">{c.description}</p>
+                      <h3 className="text-xs sm:text-sm font-bold text-indigo-950 truncate">{c.title}</h3>
+                      <p className="text-[11px] text-slate-500 line-clamp-1">{c.description}</p>
                     </div>
 
                     <div className="flex items-center space-x-1.5 shrink-0">
@@ -698,8 +698,8 @@ const ChallengeManager = () => {
                         onClick={() => toggleUnlockStatus(c)}
                         className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition border ${
                           c.is_unlocked
-                            ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/40 shadow-sm shadow-emerald-500/10'
-                            : 'bg-slate-800 hover:bg-slate-700 text-slate-400 border-slate-700'
+                            ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 border-emerald-500/40 shadow-sm shadow-emerald-500/10'
+                            : 'bg-purple-50/80 hover:bg-slate-700 text-slate-500 border-purple-200'
                         }`}
                         title={c.is_unlocked ? 'Unlocked for students (Click to Lock)' : 'Locked (Click to Unlock for students)'}
                       >
@@ -712,7 +712,7 @@ const ChallengeManager = () => {
                           </>
                         ) : (
                           <>
-                            <Lock className="w-3.5 h-3.5 text-slate-400" />
+                            <Lock className="w-3.5 h-3.5 text-slate-500" />
                             <span>Locked</span>
                           </>
                         )}
@@ -721,9 +721,9 @@ const ChallengeManager = () => {
                       <button
                         type="button"
                         onClick={() => handleEdit(c)}
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center space-x-1 border border-slate-700 transition"
+                        className="px-2.5 py-1.5 rounded-lg bg-purple-50/80 hover:bg-slate-700 text-indigo-950 text-xs font-bold flex items-center space-x-1 border border-purple-200 transition"
                       >
-                        <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
+                        <Edit3 className="w-3.5 h-3.5 text-purple-600" />
                         <span>Edit</span>
                       </button>
 

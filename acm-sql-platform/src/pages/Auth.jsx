@@ -137,7 +137,7 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 relative overflow-hidden bg-slate-950">
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 relative overflow-hidden bg-[#f7f6fd]">
       {/* Dynamic Ambient Background Glows */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-1/3 w-80 h-80 bg-cyan-600/10 rounded-full blur-3xl pointer-events-none" />
@@ -145,18 +145,18 @@ const Auth = () => {
 
       <div className="w-full max-w-md relative z-10">
         {/* Card Container */}
-        <div className="bg-slate-900/90 border border-slate-800/90 rounded-2xl shadow-2xl backdrop-blur-xl p-6 sm:p-8">
+        <div className="bg-white/90 border border-purple-100 rounded-2xl shadow-2xl backdrop-blur-xl p-6 sm:p-8">
           {/* Header */}
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 p-0.5 shadow-lg shadow-indigo-500/20 mb-3">
-              <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-                <Database className="w-7 h-7 text-cyan-400" />
+              <div className="w-full h-full bg-[#f7f6fd] rounded-[14px] flex items-center justify-center">
+                <Database className="w-7 h-7 text-purple-600" />
               </div>
             </div>
-            <h1 className="text-2xl font-extrabold text-white tracking-tight">
+            <h1 className="text-2xl font-extrabold text-indigo-950 tracking-tight">
               {isLogin ? 'Welcome Back' : 'Join ACM SQL Chapter'}
             </h1>
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               {isLogin
                 ? 'Continue your SQL mastery and contest streak'
                 : 'Start solving interactive queries & 21-day challenges'}
@@ -164,14 +164,14 @@ const Auth = () => {
           </div>
 
           {/* Tab Switcher */}
-          <div className="grid grid-cols-2 p-1 mb-6 bg-slate-950/70 border border-slate-800/80 rounded-xl">
+          <div className="grid grid-cols-2 p-1 mb-6 bg-[#f7f6fd] border border-purple-100 rounded-xl">
             <button
               type="button"
               onClick={() => switchTab(true)}
               className={`py-2 text-xs font-semibold rounded-lg transition-all duration-200 ${
                 isLogin
-                  ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 text-indigo-950 shadow-md'
+                  : 'text-slate-500 hover:text-indigo-950'
               }`}
             >
               Sign In
@@ -181,8 +181,8 @@ const Auth = () => {
               onClick={() => switchTab(false)}
               className={`py-2 text-xs font-semibold rounded-lg transition-all duration-200 ${
                 !isLogin
-                  ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 text-indigo-950 shadow-md'
+                  : 'text-slate-500 hover:text-indigo-950'
               }`}
             >
               Create Account
@@ -209,7 +209,7 @@ const Auth = () => {
             {/* Full Name for Signup */}
             {!isLogin && (
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">
                   Full Name
                 </label>
                 <div className="relative">
@@ -222,7 +222,7 @@ const Auth = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Alex Turing"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-950/80 border border-slate-700/80 rounded-xl text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[#f7f6fd] border border-purple-200 rounded-xl text-indigo-950 placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
                   />
                 </div>
               </div>
@@ -230,7 +230,7 @@ const Auth = () => {
 
             {/* Email */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
                 Email Address
               </label>
               <div className="relative">
@@ -243,7 +243,7 @@ const Auth = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@university.edu"
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-950/80 border border-slate-700/80 rounded-xl text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
+                  className="w-full pl-10 pr-4 py-2.5 bg-[#f7f6fd] border border-purple-200 rounded-xl text-indigo-950 placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
                 />
               </div>
             </div>
@@ -251,7 +251,7 @@ const Auth = () => {
             {/* Password */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-medium text-slate-300">
+                <label className="block text-xs font-medium text-slate-600">
                   Password
                 </label>
                 {isLogin && (
@@ -274,12 +274,12 @@ const Auth = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min. 6 characters"
-                  className="w-full pl-10 pr-10 py-2.5 bg-slate-950/80 border border-slate-700/80 rounded-xl text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
+                  className="w-full pl-10 pr-10 py-2.5 bg-[#f7f6fd] border border-purple-200 rounded-xl text-indigo-950 placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-600"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -290,11 +290,11 @@ const Auth = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-3 px-4 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 shadow-lg shadow-indigo-600/30 hover:shadow-cyan-500/40 focus:outline-none transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-60 disabled:cursor-not-allowed transform active:scale-[0.99]"
+              className="w-full mt-2 py-3 px-4 rounded-xl font-semibold text-sm text-indigo-950 bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-600 hover:from-purple-700 hover:to-indigo-700 shadow-lg shadow-indigo-600/30 hover:shadow-cyan-500/40 focus:outline-none transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-60 disabled:cursor-not-allowed transform active:scale-[0.99]"
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-white" />
+                  <Loader2 className="w-4 h-4 animate-spin text-indigo-950" />
                   <span>{isLogin ? 'Authenticating...' : 'Creating Account...'}</span>
                 </>
               ) : (
@@ -307,12 +307,12 @@ const Auth = () => {
           </form>
 
           {/* Footer Highlights */}
-          <div className="mt-6 pt-5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-            <div className="flex items-center space-x-1.5 text-slate-400">
-              <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="mt-6 pt-5 border-t border-purple-100 flex items-center justify-between text-[11px] text-slate-500">
+            <div className="flex items-center space-x-1.5 text-slate-500">
+              <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
               <span>Postgres & Supabase Auth</span>
             </div>
-            <div className="flex items-center space-x-1 text-slate-400">
+            <div className="flex items-center space-x-1 text-slate-500">
               <Sparkles className="w-3 h-3 text-amber-400" />
               <span>Daily SQL Streak Tracker</span>
             </div>
