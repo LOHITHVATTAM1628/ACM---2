@@ -40,7 +40,7 @@ const RootRedirect = () => {
           <Loader2 className="w-6 h-6 text-cyan-400 absolute animate-pulse" />
         </div>
         <p className="mt-4 text-xs font-semibold text-slate-400 animate-pulse">
-          Connecting to ACM Platform...
+          Connecting to MBU ACM SQL Hub...
         </p>
       </div>
     );

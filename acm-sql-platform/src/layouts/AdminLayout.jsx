@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useEvent } from '../context/EventContext';
+import Logo from '../components/Logo';
 import { 
-  ShieldCheck, 
   LayoutDashboard, 
   Layers, 
   Users, 
@@ -47,9 +47,11 @@ const AdminLayout = () => {
       {/* Mobile Top Header */}
       <header className="lg:hidden bg-white/90 border-b border-purple-100 px-4 py-3 flex items-center justify-between z-40 shrink-0">
         <div className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-rose-600 to-indigo-600 flex items-center justify-center text-indigo-950 shadow-md">
-            <ShieldCheck className="w-4 h-4" />
-          </div>
+          <Logo
+            className="h-12 w-auto shrink-0"
+            fallbackClassName="rounded-lg border border-purple-200 bg-purple-50 text-indigo-950"
+            textClassName="text-xs"
+          />
           <span className="text-sm font-black text-indigo-950 tracking-tight">Admin Console</span>
         </div>
 
@@ -88,17 +90,17 @@ const AdminLayout = () => {
           {/* Sidebar Top Brand Header */}
           <div className="flex items-center justify-between pb-4 border-b border-purple-100">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 via-indigo-600 to-cyan-500 p-0.5 shadow-lg shadow-rose-600/20">
-                <div className="w-full h-full bg-[#f7f6fd] rounded-[10px] flex items-center justify-center">
-                  <ShieldCheck className="w-5 h-5 text-rose-400" />
-                </div>
-              </div>
+              <Logo
+                className="h-12 w-auto shrink-0"
+                fallbackClassName="rounded-lg border border-purple-200 bg-purple-50 text-indigo-950"
+                textClassName="text-xs"
+              />
               <div>
                 <h1 className="text-sm font-extrabold text-indigo-950 tracking-tight">
                   Admin Console
                 </h1>
                 <span className="text-[10px] font-bold text-rose-400 uppercase tracking-widest block -mt-0.5">
-                  ACM Chapter Lead
+                  MBU ACM SQL Hub
                 </span>
               </div>
             </div>
@@ -171,7 +173,7 @@ const AdminLayout = () => {
         {/* Admin Top Header Banner */}
         <header className="hidden lg:flex items-center justify-between bg-white/90 border-b border-purple-100 px-8 py-3.5 backdrop-blur-md shrink-0">
           <div className="flex items-center space-x-2 text-xs text-slate-500">
-            <span className="text-rose-400 font-bold uppercase tracking-wider">ACM Chapter</span>
+            <span className="text-rose-400 font-bold uppercase tracking-wider">MBU ACM SQL Hub</span>
             <span>/</span>
             <span className="text-slate-600 font-medium">Administrator Portal</span>
           </div>
