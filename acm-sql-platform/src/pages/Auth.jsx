@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabase';
 import Logo from '../components/Logo';
 import { 
   Mail, 
@@ -87,6 +88,12 @@ const Auth = () => {
         if (error) {
           setErrorMsg(error.message || 'Failed to sign in. Please verify your credentials.');
         } else if (data?.user) {
+          if (fullName.trim()) {
+            await supabase
+              .from('profiles')
+              .update({ name: fullName.trim() })
+              .eq('id', data.user.id);
+          }
           setSuccessMsg('Welcome back! Redirecting to your portal...');
           const targetRole = loggedProfile?.role || 'student';
           if (targetRole === 'admin') {
@@ -207,26 +214,25 @@ const Auth = () => {
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Full Name for Signup */}
-            {!isLogin && (
-              <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1.5">
-                  Full Name
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                    <User className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    required={!isLogin}
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Alex Turing"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[#f7f6fd] border border-purple-200 rounded-xl text-indigo-950 placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
-                  />
+            {/* Full Name (Required on Sign Up, Optional on Sign In to update display name) */}
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                Full Name {isLogin && <span className="text-slate-400 font-normal">(optional)</span>}
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                  <User className="w-4 h-4" />
                 </div>
+                <input
+                  type="text"
+                  required={!isLogin}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="e.g. Alex Turing"
+                  className="w-full pl-10 pr-4 py-2.5 bg-[#f7f6fd] border border-purple-200 rounded-xl text-indigo-950 placeholder-slate-500 text-sm focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition"
+                />
               </div>
-            )}
+            </div>
 
             {/* Email */}
             <div>

@@ -152,8 +152,11 @@ const ChallengePlayground = () => {
     const fetchChallengeData = async () => {
       setLoading(true);
       setError(null);
+      setLearningTab('lesson');
       setShowSuccessBanner(false);
       setResults(null);
+      setLogs([]);
+      setIsSqlLocked(false);
       setQuizSubmitted(false);
       setQuizAnswers({});
       setQuizScore(null);
@@ -244,6 +247,34 @@ const ChallengePlayground = () => {
 
     fetchChallengeData();
   }, [dayNumber, parsedDay, profile?.id, user?.id]);
+
+  // Ensure Commit2Query lock is always synced once user/profile and challenge are loaded
+  useEffect(() => {
+    const syncSqlLock = async () => {
+      const activeUserId = profile?.id || user?.id;
+      if (!activeUserId || !challenge?.id) return;
+
+      const localAttemptKey = `sql_attempted_${activeUserId}_${challenge.id}`;
+      if (localStorage.getItem(localAttemptKey) === 'true') {
+        setIsSqlLocked(true);
+        return;
+      }
+
+      const { data: existingSub } = await supabase
+        .from('challenge_submissions')
+        .select('id')
+        .eq('user_id', activeUserId)
+        .eq('challenge_id', challenge.id)
+        .maybeSingle();
+
+      if (existingSub) {
+        localStorage.setItem(localAttemptKey, 'true');
+        setIsSqlLocked(true);
+        setShowSuccessBanner(true);
+      }
+    };
+    syncSqlLock();
+  }, [challenge?.id, user?.id, profile?.id]);
 
   // SQL Workspace Countdown Timer (Only ticks down when actively on workspace tab)
   useEffect(() => {
@@ -597,6 +628,9 @@ const ChallengePlayground = () => {
 
   // Submit & Auto-grade solution ("Submit Solution")
   const handleSubmitSolution = async () => {
+    if (isSqlLocked) {
+      return;
+    }
     if (isEventClosed) {
       const closedMsg = "The 21-day event has been concluded by the administrators. Submissions are closed.";
       setResults({ studentOutput: { columns: [], values: [] }, error: closedMsg });

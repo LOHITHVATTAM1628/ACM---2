@@ -45,7 +45,17 @@ const Leaderboard = () => {
   }, []);
 
   const resolveName = (student) => {
-    return student?.name || student?.full_name || student?.email?.split('@')[0] || 'ACM Contestant';
+    const rawName = student?.name || student?.full_name;
+    if (rawName && !rawName.includes('@')) {
+      return rawName;
+    }
+    const emailPrefix = (rawName && rawName.includes('@') ? rawName : student?.email)?.split('@')[0];
+    if (emailPrefix) {
+      return emailPrefix
+        .replace(/[._-]+/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+    return 'ACM Contestant';
   };
 
   const filteredLeaders = leaders.filter((student) =>
