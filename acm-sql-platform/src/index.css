@@ -73,3 +73,115 @@
 .text-\[11px\] {
   font-size: 0.6875rem;
 }
+
+/* Leaderboard-only animations & styles */
+@keyframes lb-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes lb-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lb-champ-glow {
+  0%, 100% {
+    box-shadow: 0 14px 36px -8px rgba(245, 158, 11, 0.36), 0 0 0 1px rgba(245, 158, 11, 0.2);
+  }
+  50% {
+    box-shadow: 0 18px 46px -6px rgba(245, 158, 11, 0.56), 0 0 24px 2px rgba(251, 191, 36, 0.26);
+  }
+}
+
+@keyframes lb-confetti-float {
+  0%, 100% {
+    transform: translateY(0) rotate(var(--lb-rot, 0deg));
+    opacity: 0.78;
+  }
+  50% {
+    transform: translateY(-7px) rotate(calc(var(--lb-rot, 0deg) + 12deg));
+    opacity: 1;
+  }
+}
+
+@keyframes lb-live-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  75%, 100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes lb-shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.lb-rise-in {
+  opacity: 0;
+  animation: lb-rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lb-row-in {
+  opacity: 0;
+  animation: lb-row-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lb-champ-glow {
+  animation: lb-champ-glow 3.4s ease-in-out infinite;
+}
+
+.lb-confetti {
+  animation: lb-confetti-float 3.2s ease-in-out infinite;
+}
+
+.lb-live-ping {
+  animation: lb-live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.lb-skeleton {
+  background: linear-gradient(90deg, #ede9fe 25%, #f5f3ff 50%, #ede9fe 75%);
+  background-size: 800px 100%;
+  animation: lb-shimmer 1.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-rise-in,
+  .lb-row-in,
+  .lb-champ-glow,
+  .lb-confetti,
+  .lb-live-ping,
+  .lb-skeleton {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .lb-hover-lift {
+    transition: none !important;
+  }
+
+  .lb-hover-lift:hover {
+    transform: none !important;
+  }
+}
