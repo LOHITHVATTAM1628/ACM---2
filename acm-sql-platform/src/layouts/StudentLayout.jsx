@@ -20,7 +20,7 @@ import {
 
 const StudentLayout = () => {
   const { user, profile, logout } = useAuth();
-  const { isEventClosed } = useEvent();
+  const { isEventClosed, isLeaderboardVisible } = useEvent();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -43,7 +43,7 @@ const StudentLayout = () => {
   const studentNavLinks = [
     { name: 'Dashboard', path: '/student/dashboard', icon: LayoutDashboard },
     { name: '21-Day Contest', path: '/student/contest', icon: Calendar, highlight: !isEventClosed },
-    { name: 'Leaderboard', path: '/student/leaderboard', icon: Trophy },
+    ...(isLeaderboardVisible ? [{ name: 'Leaderboard', path: '/student/leaderboard', icon: Trophy }] : []),
   ];
 
   return (

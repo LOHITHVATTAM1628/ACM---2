@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
+import { useEvent } from '../context/EventContext';
 import {
   Trophy,
   Flame,
@@ -180,7 +181,8 @@ const LeaderboardSkeleton = () => (
 );
 
 const Leaderboard = () => {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, profile } = useAuth();
+  const { isLeaderboardVisible } = useEvent();
   const [leaders, setLeaders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -230,6 +232,20 @@ const Leaderboard = () => {
     resolveName(student).toLowerCase().includes(searchTerm.toLowerCase()) ||
     (student.email && student.email.toLowerCase().includes(searchTerm.toLowerCase()))
   );
+
+  if (!isLeaderboardVisible && profile?.role !== 'admin') {
+    return (
+      <div className="min-h-screen bg-[#f7f6fd] text-indigo-950 flex items-center justify-center px-4">
+        <div className="max-w-md w-full bg-white/90 border border-purple-100 rounded-3xl p-8 text-center shadow-lavender space-y-3">
+          <Trophy className="w-10 h-10 text-purple-400 mx-auto" />
+          <h2 className="font-display text-lg font-bold text-indigo-950">Leaderboard Hidden</h2>
+          <p className="text-xs text-slate-500 leading-relaxed">
+            The chapter leaderboard is currently hidden by administrators. Check back later!
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative flex-1 min-h-full w-full overflow-x-clip bg-gradient-to-br from-[#F4F1FE] via-[#F7F5FE] to-[#ECE7FE] text-[#12104A] py-8 sm:py-10 px-4 sm:px-6 lg:px-8">

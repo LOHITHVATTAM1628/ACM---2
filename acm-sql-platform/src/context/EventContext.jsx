@@ -25,11 +25,35 @@ export const EventProvider = ({ children }) => {
     });
   };
 
+  const [isLeaderboardVisible, setIsLeaderboardVisibleState] = useState(() => {
+    try {
+      const saved = localStorage.getItem('acm_leaderboard_visible');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+
+  const setIsLeaderboardVisible = (visibleOrFn) => {
+    setIsLeaderboardVisibleState((prev) => {
+      const nextVal = typeof visibleOrFn === 'function' ? visibleOrFn(prev) : visibleOrFn;
+      try {
+        localStorage.setItem('acm_leaderboard_visible', String(nextVal));
+      } catch (err) {
+        console.warn('Could not persist leaderboard visibility:', err);
+      }
+      return nextVal;
+    });
+  };
+
   // Cross-tab synchronization via storage event
   useEffect(() => {
     const handleStorageChange = (e) => {
       if (e.key === 'acm_21day_event_closed') {
         setIsEventClosedState(e.newValue === 'true');
+      }
+      if (e.key === 'acm_leaderboard_visible') {
+        setIsLeaderboardVisibleState(e.newValue === 'true');
       }
     };
     window.addEventListener('storage', handleStorageChange);
@@ -37,7 +61,14 @@ export const EventProvider = ({ children }) => {
   }, []);
 
   return (
-    <EventContext.Provider value={{ isEventClosed, setIsEventClosed }}>
+    <EventContext.Provider
+      value={{
+        isEventClosed,
+        setIsEventClosed,
+        isLeaderboardVisible,
+        setIsLeaderboardVisible,
+      }}
+    >
       {children}
     </EventContext.Provider>
   );

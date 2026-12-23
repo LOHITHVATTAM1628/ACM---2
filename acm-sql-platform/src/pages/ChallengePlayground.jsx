@@ -248,6 +248,68 @@ const ChallengePlayground = () => {
     fetchChallengeData();
   }, [dayNumber, parsedDay, profile?.id, user?.id]);
 
+  // Re-check quiz attempt status whenever student switches to the Quiz tab or auth/challenge loads
+  useEffect(() => {
+    if (learningTab === 'quiz' && challenge?.id) {
+      fetchQuizQuestionsAndAttempt(challenge.id);
+    }
+  }, [learningTab, challenge?.id, user?.id, profile?.id]);
+
+  // Strict Exam Proctoring Restrictions during active Quiz or Commit2Query
+  useEffect(() => {
+    const isQuizExamActive = learningTab === 'quiz' && isQuizActive && !quizSubmitted;
+    const isSqlExamActive = learningTab === 'workspace' && !isSqlLocked;
+
+    if (!isQuizExamActive && !isSqlExamActive) return;
+
+    const blockEvent = (e) => {
+      e.preventDefault();
+    };
+
+    const handleViolation = () => {
+      if (isQuizExamActive && !quizSubmitted) {
+        finalizeQuiz(quizAnswers);
+      } else if (isSqlExamActive && !isSqlLocked) {
+        handleSubmitSolution();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        handleViolation();
+      }
+    };
+
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        handleViolation();
+      }
+    };
+
+    // Request fullscreen when entering active Quiz or Commit2Query
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+
+    document.addEventListener('contextmenu', blockEvent);
+    document.addEventListener('copy', blockEvent);
+    document.addEventListener('cut', blockEvent);
+    document.addEventListener('paste', blockEvent);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    window.addEventListener('blur', handleViolation);
+
+    return () => {
+      document.removeEventListener('contextmenu', blockEvent);
+      document.removeEventListener('copy', blockEvent);
+      document.removeEventListener('cut', blockEvent);
+      document.removeEventListener('paste', blockEvent);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      window.removeEventListener('blur', handleViolation);
+    };
+  }, [learningTab, isQuizActive, quizSubmitted, isSqlLocked, quizAnswers]);
+
   // Ensure Commit2Query lock is always synced once user/profile and challenge are loaded
   useEffect(() => {
     const syncSqlLock = async () => {
@@ -321,27 +383,72 @@ const ChallengePlayground = () => {
       setQuizQuestions(questionsList);
 
       // 2. Check if user already submitted this quiz in quiz_attempts using challenge_id (UUID)
-      const currentUserId = user?.id || profile?.id;
+      let currentUserId = user?.id || profile?.id;
+      if (!currentUserId) {
+        try {
+          const { data: authData } = await supabase.auth.getUser();
+          currentUserId = authData?.user?.id || null;
+        } catch {
+          currentUserId = null;
+        }
+      }
+
       if (currentUserId && challengeId) {
-        const { data: attemptData, error: attErr } = await supabase
+        const localQuizKey = `quiz_attempt_${currentUserId}_${challengeId}`;
+        const { data: attemptRows, error: attErr } = await supabase
           .from('quiz_attempts')
           .select('*')
           .eq('user_id', currentUserId)
           .eq('challenge_id', challengeId)
-          .maybeSingle();
+          .limit(1);
 
-        if (!attErr && attemptData) {
+        const attemptData = !attErr && Array.isArray(attemptRows) && attemptRows.length > 0
+          ? attemptRows[0]
+          : null;
+
+        if (attemptData) {
           setQuizAttempt(attemptData);
           setQuizSubmitted(true);
           const scoreVal = attemptData.score ?? 0;
+          const totalVal = attemptData.total_questions || questionsList.length || 1;
           const pointsVal = attemptData.score_xp ?? attemptData.points_earned ?? (scoreVal * 20);
           setQuizScore({
             correct: scoreVal,
-            total: attemptData.total_questions || questionsList.length,
-            percentage: Math.round((scoreVal / (attemptData.total_questions || questionsList.length || 1)) * 100),
+            total: totalVal,
+            percentage: Math.round((scoreVal / totalVal) * 100),
             pointsEarned: pointsVal,
           });
+          try {
+            localStorage.setItem(localQuizKey, JSON.stringify(attemptData));
+          } catch {}
           return;
+        }
+
+        // If Supabase returned an error, fall back to localStorage backup
+        if (attErr) {
+          try {
+            const cached = localStorage.getItem(localQuizKey);
+            if (cached) {
+              const parsed = JSON.parse(cached);
+              setQuizAttempt(parsed);
+              setQuizSubmitted(true);
+              const scoreVal = parsed.score ?? 0;
+              const totalVal = parsed.total_questions || questionsList.length || 1;
+              const pointsVal = parsed.score_xp ?? parsed.points_earned ?? (scoreVal * 20);
+              setQuizScore({
+                correct: scoreVal,
+                total: totalVal,
+                percentage: Math.round((scoreVal / totalVal) * 100),
+                pointsEarned: pointsVal,
+              });
+              return;
+            }
+          } catch {}
+        } else {
+          // Supabase confirmed no attempt exists (e.g. after admin reset) -> clear stale local backup
+          try {
+            localStorage.removeItem(localQuizKey);
+          } catch {}
         }
       }
 
@@ -423,6 +530,7 @@ const ChallengePlayground = () => {
 
   // Finalize Quiz & Calculate Points
   const finalizeQuiz = async (finalAnswers) => {
+    if (quizSubmitted || isSavingQuiz) return;
     setIsQuizActive(false);
     setQuizSaveError(null);
     if (quizQuestions.length === 0 || !challenge) return;
@@ -475,6 +583,33 @@ const ChallengePlayground = () => {
 
     setIsSavingQuiz(true);
     try {
+      // 0. Hard guard: verify no existing attempt already exists in Supabase before inserting or awarding XP
+      const { data: existingRows, error: existErr } = await supabase
+        .from('quiz_attempts')
+        .select('*')
+        .eq('user_id', validUserId)
+        .eq('challenge_id', challenge.id)
+        .limit(1);
+
+      if (!existErr && Array.isArray(existingRows) && existingRows.length > 0) {
+        const existing = existingRows[0];
+        const scoreVal = existing.score ?? 0;
+        const totalVal = existing.total_questions || quizQuestions.length || 1;
+        const pointsVal = existing.score_xp ?? existing.points_earned ?? (scoreVal * 20);
+        setQuizAttempt(existing);
+        setQuizSubmitted(true);
+        setQuizScore({
+          correct: scoreVal,
+          total: totalVal,
+          percentage: Math.round((scoreVal / totalVal) * 100),
+          pointsEarned: pointsVal,
+        });
+        try {
+          localStorage.setItem(`quiz_attempt_${validUserId}_${challenge.id}`, JSON.stringify(existing));
+        } catch {}
+        return;
+      }
+
       // 1. Fully awaited INSERT into quiz_attempts with strict validUserId and challenge_id (UUID)
       const attemptInsertPayload = {
         user_id: validUserId,
@@ -1045,11 +1180,13 @@ const ChallengePlayground = () => {
                       <CheckCircle2 className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-indigo-950">
-                        ✅ You have completed this quiz attempt
+                      <h4 className="text-xs sm:text-sm font-bold text-indigo-950">
+                        You have already taken this test and you got{' '}
+                        <span className="text-emerald-600">{quizScore?.correct ?? 0}</span>{' '}
+                        {(quizScore?.correct ?? 0) === 1 ? 'mark' : 'marks'}.
                       </h4>
                       <p className="text-[11px] text-slate-500">
-                        Score: <strong className="text-emerald-600">{quizScore?.correct ?? 0} / {quizQuestions.length}</strong> ({quizScore?.percentage ?? 0}%) • Points Earned: <strong className="text-purple-600">+{quizScore?.pointsEarned ?? 0} XP</strong>
+                        Score: <strong className="text-emerald-600">{quizScore?.correct ?? 0} / {quizScore?.total ?? quizQuestions.length}</strong> ({quizScore?.percentage ?? 0}%) • Points Earned: <strong className="text-purple-600">+{quizScore?.pointsEarned ?? 0} XP</strong>
                       </p>
                     </div>
                   </div>

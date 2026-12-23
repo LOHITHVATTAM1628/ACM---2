@@ -24,7 +24,7 @@ import {
 
 const AdminLayout = () => {
   const { user, profile, logout } = useAuth();
-  const { isEventClosed, setIsEventClosed } = useEvent();
+  const { isEventClosed, setIsEventClosed, isLeaderboardVisible, setIsLeaderboardVisible } = useEvent();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -136,6 +136,26 @@ const AdminLayout = () => {
               );
             })}
           </nav>
+
+          {/* Leaderboard Visibility Toggle */}
+          <div className="pt-2">
+            <button
+              onClick={() => setIsLeaderboardVisible(!isLeaderboardVisible)}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                isLeaderboardVisible
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                  : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+              }`}
+            >
+              <span className="flex items-center space-x-2">
+                <Trophy className="w-4 h-4 shrink-0" />
+                <span>Leaderboard</span>
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider bg-white/80 border border-current/20">
+                {isLeaderboardVisible ? 'Visible' : 'Hidden'}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Sidebar Footer: Admin Profile & Logout */}
