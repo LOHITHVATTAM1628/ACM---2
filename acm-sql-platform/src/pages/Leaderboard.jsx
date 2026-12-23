@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 // Smooth count-up that respects prefers-reduced-motion
-const AnimatedXP = ({ value, suffix = '', duration = 850 }) => {
+const AnimatedXP = ({ value, suffix = '', duration = 750 }) => {
   const target = Number(value) || 0;
   const [display, setDisplay] = useState(() => {
     if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
@@ -30,13 +30,12 @@ const AnimatedXP = ({ value, suffix = '', duration = 850 }) => {
     }
     let frameId;
     const startTime = performance.now();
-    const startVal = 0;
 
     const tick = (now) => {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(Math.round(startVal + (target - startVal) * eased));
+      setDisplay(Math.round(target * eased));
       if (progress < 1) {
         frameId = requestAnimationFrame(tick);
       }
@@ -54,7 +53,7 @@ const AnimatedXP = ({ value, suffix = '', duration = 850 }) => {
   );
 };
 
-// Decorative laurel branch SVG framing each rank medal
+// Subtle laurel branch SVG framing each rank medal
 const LaurelBranch = ({ side = 'left', color = '#F59E0B', className = '' }) => (
   <svg
     viewBox="0 0 36 60"
@@ -81,98 +80,41 @@ const LaurelBranch = ({ side = 'left', color = '#F59E0B', className = '' }) => (
   </svg>
 );
 
-// Small celebratory confetti pieces floating above the 1st-place card
-const ChampionConfetti = () => {
-  const pieces = [
-    { top: '-18px', left: '12%', w: '8px', h: '3px', bg: '#F59E0B', rot: '-28deg', delay: '0s' },
-    { top: '-26px', left: '24%', w: '5px', h: '5px', bg: '#FCD34D', rot: '18deg', delay: '0.4s', round: true },
-    { top: '-14px', left: '30%', w: '7px', h: '3px', bg: '#A78BFA', rot: '42deg', delay: '0.8s' },
-    { top: '-24px', right: '26%', w: '8px', h: '3px', bg: '#FBBF24', rot: '-35deg', delay: '0.3s' },
-    { top: '-12px', right: '18%', w: '6px', h: '6px', bg: '#F59E0B', rot: '22deg', delay: '0.7s', round: true },
-    { top: '-22px', right: '10%', w: '9px', h: '3px', bg: '#FCD34D', rot: '50deg', delay: '1.1s' },
-    { top: '8px', left: '-12px', w: '7px', h: '3px', bg: '#FCD34D', rot: '-60deg', delay: '0.5s' },
-    { top: '12px', right: '-11px', w: '7px', h: '3px', bg: '#8B5CF6', rot: '55deg', delay: '0.9s' },
-  ];
-
-  return (
-    <div className="pointer-events-none select-none" aria-hidden="true">
-      {pieces.map((p, idx) => (
-        <span
-          key={idx}
-          className="lb-confetti absolute z-10"
-          style={{
-            top: p.top,
-            left: p.left,
-            right: p.right,
-            width: p.w,
-            height: p.h,
-            backgroundColor: p.bg,
-            borderRadius: p.round ? '9999px' : '2px',
-            '--lb-rot': p.rot,
-            animationDelay: p.delay,
-          }}
-        />
-      ))}
-    </div>
-  );
-};
-
-// Bottom wave tint inside each podium card
-const CardBottomWaves = ({ backColor, frontColor }) => (
-  <svg
-    viewBox="0 0 400 80"
-    preserveAspectRatio="none"
-    aria-hidden="true"
-    className="absolute bottom-0 left-0 right-0 w-full h-16 pointer-events-none select-none"
-  >
-    <path
-      d="M0,44 C90,14 170,66 260,34 C320,12 365,30 400,20 L400,80 L0,80 Z"
-      fill={backColor}
-      opacity="0.65"
-    />
-    <path
-      d="M0,58 C110,30 210,76 320,42 C360,30 385,38 400,34 L400,80 L0,80 Z"
-      fill={frontColor}
-      opacity="0.85"
-    />
-  </svg>
-);
-
-// Loading skeleton matching the podium (2, 1, 3) and rankings table
+// Loading skeleton aligned to the centered 1320px layout
 const LeaderboardSkeleton = () => (
-  <div className="space-y-8" aria-busy="true" aria-label="Loading leaderboard">
-    <div className="grid grid-cols-1 md:grid-cols-[1fr_1.12fr_1fr] gap-6 items-end pt-6">
-      <div className="order-2 md:order-1 bg-white/80 border border-white rounded-3xl p-6 flex flex-col items-center space-y-3 h-52">
-        <div className="lb-skeleton w-14 h-14 rounded-full" />
-        <div className="lb-skeleton w-32 h-5 rounded-full" />
+  <div className="space-y-6" aria-busy="true" aria-label="Loading leaderboard">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-end pt-4">
+      <div className="order-2 md:order-1 bg-white border border-[#E9E5FA] rounded-2xl p-6 flex flex-col items-center space-y-3 h-44">
+        <div className="lb-skeleton w-12 h-12 rounded-full" />
+        <div className="lb-skeleton w-32 h-4 rounded-full" />
         <div className="lb-skeleton w-16 h-3 rounded-full" />
-        <div className="lb-skeleton w-40 h-4 rounded-full mt-2" />
+        <div className="lb-skeleton w-36 h-4 rounded-full mt-1" />
       </div>
-      <div className="order-1 md:order-2 bg-white/90 border border-white rounded-3xl p-8 flex flex-col items-center space-y-3 h-60 md:-mt-4">
-        <div className="lb-skeleton w-16 h-16 rounded-full" />
-        <div className="lb-skeleton w-36 h-6 rounded-full" />
+      <div className="order-1 md:order-2 bg-white border border-[#E9E5FA] rounded-2xl p-6 flex flex-col items-center space-y-3 h-52 md:-mt-3">
+        <div className="lb-skeleton w-14 h-14 rounded-full" />
+        <div className="lb-skeleton w-36 h-5 rounded-full" />
         <div className="lb-skeleton w-20 h-3 rounded-full" />
-        <div className="lb-skeleton w-44 h-4 rounded-full mt-2" />
+        <div className="lb-skeleton w-40 h-4 rounded-full mt-1" />
       </div>
-      <div className="order-3 bg-white/80 border border-white rounded-3xl p-6 flex flex-col items-center space-y-3 h-52">
-        <div className="lb-skeleton w-14 h-14 rounded-full" />
-        <div className="lb-skeleton w-32 h-5 rounded-full" />
+      <div className="order-3 bg-white border border-[#E9E5FA] rounded-2xl p-6 flex flex-col items-center space-y-3 h-44">
+        <div className="lb-skeleton w-12 h-12 rounded-full" />
+        <div className="lb-skeleton w-32 h-4 rounded-full" />
         <div className="lb-skeleton w-16 h-3 rounded-full" />
-        <div className="lb-skeleton w-40 h-4 rounded-full mt-2" />
+        <div className="lb-skeleton w-36 h-4 rounded-full mt-1" />
       </div>
     </div>
 
-    <div className="bg-white/80 backdrop-blur-xl border border-white rounded-3xl p-6 space-y-4 shadow-[0_18px_48px_-14px_rgba(109,40,217,0.12)]">
+    <div className="saas-card p-6 space-y-4">
       {[0, 1, 2, 3, 4].map((row) => (
-        <div key={row} className="flex items-center justify-between gap-4 py-2">
+        <div key={row} className="flex items-center justify-between gap-4 py-1.5">
           <div className="flex items-center gap-4 flex-1">
-            <div className="lb-skeleton w-10 h-5 rounded-full" />
-            <div className="lb-skeleton w-9 h-9 rounded-full shrink-0" />
+            <div className="lb-skeleton w-10 h-4 rounded-full" />
+            <div className="lb-skeleton w-8 h-8 rounded-full shrink-0" />
             <div className="lb-skeleton w-36 h-4 rounded-full" />
           </div>
-          <div className="lb-skeleton w-16 h-6 rounded-full hidden sm:block" />
+          <div className="lb-skeleton w-16 h-5 rounded-full hidden sm:block" />
           <div className="lb-skeleton w-16 h-4 rounded-full hidden sm:block" />
-          <div className="lb-skeleton w-20 h-7 rounded-full" />
+          <div className="lb-skeleton w-20 h-6 rounded-full" />
         </div>
       ))}
     </div>
@@ -213,17 +155,12 @@ const Leaderboard = () => {
   }, []);
 
   const resolveName = (student) => {
-    const rawName = student?.name || student?.full_name;
-    if (rawName && !rawName.includes('@')) {
-      return rawName;
-    }
-    const emailPrefix = (rawName && rawName.includes('@') ? rawName : student?.email)?.split('@')[0];
-    if (emailPrefix) {
-      return emailPrefix
-        .replace(/[._-]+/g, ' ')
-        .replace(/\b\w/g, (c) => c.toUpperCase());
-    }
-    return 'ACM Contestant';
+    const raw =
+      student?.name ||
+      student?.full_name ||
+      student?.email?.split('@')[0] ||
+      'ACM Contestant';
+    return raw.includes('@') ? raw.split('@')[0] : raw;
   };
 
   const filteredLeaders = leaders.filter((student) =>
@@ -232,87 +169,34 @@ const Leaderboard = () => {
   );
 
   return (
-    <div className="relative flex-1 min-h-full w-full overflow-x-clip bg-gradient-to-br from-[#F4F1FE] via-[#F7F5FE] to-[#ECE7FE] text-[#12104A] py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
-      {/* Decorative flowing wave shapes (especially prominent at top right) */}
-      <div className="pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <svg
-          viewBox="0 0 1440 460"
-          preserveAspectRatio="xMaxYMin slice"
-          className="absolute -top-6 right-0 w-full min-w-[780px] h-[360px] sm:h-[440px]"
-        >
-          <defs>
-            <linearGradient id="lb-wave-top-1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#A78BFA" stopOpacity="0.22" />
-              <stop offset="55%" stopColor="#8B5CF6" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#6D28D9" stopOpacity="0.38" />
-            </linearGradient>
-            <linearGradient id="lb-wave-top-2" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.28" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M680,0 C820,90 960,20 1120,115 C1245,188 1355,165 1440,120 L1440,0 Z"
-            fill="url(#lb-wave-top-1)"
-          />
-          <path
-            d="M840,0 C950,120 1100,85 1235,195 C1320,262 1390,275 1440,260 L1440,0 Z"
-            fill="url(#lb-wave-top-2)"
-          />
-          <path
-            d="M1080,0 C1185,115 1280,155 1350,245 C1390,295 1420,330 1440,350 L1440,0 Z"
-            fill="#8B5CF6"
-            opacity="0.16"
-          />
-        </svg>
-
-        <svg
-          viewBox="0 0 1440 260"
-          preserveAspectRatio="none"
-          className="absolute bottom-0 left-0 w-full h-44 opacity-60"
-        >
-          <path
-            d="M0,120 C240,200 460,60 720,140 C980,220 1200,90 1440,150 L1440,260 L0,260 Z"
-            fill="#DDD6FE"
-            opacity="0.4"
-          />
-          <path
-            d="M0,185 C320,125 600,245 920,175 C1150,125 1320,190 1440,170 L1440,260 L0,260 Z"
-            fill="#C4B5FD"
-            opacity="0.28"
-          />
-        </svg>
-      </div>
-
-      <div className="relative z-10 max-w-6xl mx-auto space-y-8 sm:space-y-10">
+    <div className="flex-1 w-full bg-[#F8F7FF] text-[#19163B] py-6">
+      {/* Centered 1320px Container (identical to Dashboard and ContestHub) */}
+      <div className="app-container space-y-6">
         {/* Header Section */}
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#E8E1FF] to-[#DDD6FE]/90 border border-[#C4B5FD]/60 text-[#12104A] text-xs font-semibold shadow-sm">
+        <header className="mbu-enter flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white border border-[#E2D9FD] text-[#19163B] text-xs font-semibold">
               <Trophy className="w-3.5 h-3.5 text-[#6D28D9]" aria-hidden="true" />
               <span>Live Chapter Rankings</span>
-              <span className="relative flex h-2.5 w-2.5 ml-0.5" aria-hidden="true">
+              <span className="relative flex h-2 w-2 ml-0.5" aria-hidden="true">
                 <span className="lb-live-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981]" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#10B981]" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10B981]" />
               </span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#12104A] leading-tight">
-              Global{' '}
-              <span className="bg-gradient-to-r from-[#6D28D9] to-[#8B5CF6] bg-clip-text text-transparent">
-                Leaderboard
-              </span>
+            <h1 className="font-display text-3xl sm:text-[36px] lg:text-[40px] font-bold tracking-tight text-[#19163B] leading-[1.15]">
+              Global <span className="text-[#6D28D9]">Leaderboard</span>
             </h1>
 
-            <p className="text-sm sm:text-[15px] text-[#4B5563] max-w-2xl leading-relaxed">
+            <p className="text-sm text-[#6B7280] max-w-2xl">
               Live ranking of ACM chapter members based on verified SQL challenge completions and daily streaks.
             </p>
           </div>
 
-          {/* Search box */}
+          {/* Aligned Search Box */}
           <div className="relative w-full md:w-72 shrink-0">
             <Search
-              className="w-4 h-4 text-[#4B5563] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -321,14 +205,14 @@ const Leaderboard = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               aria-label="Search contestant"
-              className="w-full pl-10 pr-9 py-2.5 bg-white/90 backdrop-blur-md border border-[#DDD6FE] rounded-full text-sm text-[#12104A] placeholder-[#6B7280] shadow-[0_6px_20px_-8px_rgba(109,40,217,0.18)] focus:outline-none focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/25 transition"
+              className="w-full h-10 pl-10 pr-9 bg-white border border-[#DDD6FE] rounded-xl text-sm text-[#19163B] placeholder-[#9CA3AF] focus:outline-none focus:border-[#6D28D9] focus:ring-2 focus:ring-[#8B5CF6]/20 transition"
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-[#6B7280] hover:text-[#12104A] hover:bg-[#EDE9FE] transition"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#6B7280] hover:text-[#19163B] hover:bg-[#F4F2FC] transition"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -340,131 +224,110 @@ const Leaderboard = () => {
         {loading ? (
           <LeaderboardSkeleton />
         ) : error && leaders.length === 0 ? (
-          <div className="p-12 text-center bg-white/85 backdrop-blur-xl border border-rose-200 rounded-3xl space-y-3 max-w-md mx-auto shadow-[0_18px_48px_-14px_rgba(109,40,217,0.12)]">
-            <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center mx-auto">
-              <AlertCircle className="w-6 h-6 text-rose-500" />
+          <div className="saas-card p-10 text-center space-y-3 max-w-md mx-auto border-rose-200">
+            <div className="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center mx-auto">
+              <AlertCircle className="w-5 h-5 text-rose-500" />
             </div>
-            <h2 className="text-base font-bold text-[#12104A]">Failed to load leaderboard</h2>
+            <h2 className="text-base font-bold text-[#19163B]">Failed to load leaderboard</h2>
             <p className="text-xs text-rose-600 leading-relaxed">{error}</p>
           </div>
         ) : leaders.length === 0 ? (
-          <div className="p-14 text-center bg-white/85 backdrop-blur-xl border border-dashed border-[#C4B5FD] rounded-3xl space-y-3 max-w-md mx-auto shadow-[0_18px_48px_-14px_rgba(109,40,217,0.12)]">
-            <div className="w-14 h-14 rounded-2xl bg-[#EDE9FE] flex items-center justify-center mx-auto">
-              <Users className="w-7 h-7 text-[#6D28D9]" />
+          <div className="saas-card p-14 text-center space-y-3 max-w-md mx-auto border-dashed border-[#DDD6FE]">
+            <div className="w-12 h-12 rounded-xl bg-[#F5F3FF] flex items-center justify-center mx-auto">
+              <Users className="w-6 h-6 text-[#6D28D9]" />
             </div>
-            <h2 className="text-base font-bold text-[#12104A]">No Contestants Yet</h2>
-            <p className="text-xs text-[#4B5563] leading-relaxed">
+            <h2 className="text-base font-bold text-[#19163B]">No Contestants Yet</h2>
+            <p className="text-sm text-[#6B7280] leading-relaxed">
               Solve the 21-Day SQL Challenges to earn points and claim the #1 spot on the leaderboard!
             </p>
           </div>
         ) : (
           <>
-            {/* Podium Top 3 Cards (Desktop: 2, 1, 3 | Mobile: 1, 2, 3) */}
+            {/* Top 3 Podium Cards (Desktop: 2, 1, 3 | Mobile: 1, 2, 3) */}
             {leaders.length >= 1 && !searchTerm && (
               <section
                 aria-label="Top three contestants"
-                className={`grid grid-cols-1 gap-6 items-end pt-6 pb-1 ${
+                className={`grid grid-cols-1 gap-5 items-end pt-5 ${
                   leaders.length === 1
                     ? 'max-w-md mx-auto'
                     : leaders.length === 2
                     ? 'md:grid-cols-2 max-w-3xl mx-auto'
-                    : 'md:grid-cols-[1fr_1.14fr_1fr]'
+                    : 'md:grid-cols-3'
                 }`}
               >
                 {/* Rank 2 (Silver-blue) */}
                 {leaders.length >= 2 && (
-                  <div
-                    className="lb-rise-in order-2 md:order-1"
-                    style={{ animationDelay: '0.08s' }}
-                  >
-                    <div className="lb-hover-lift relative overflow-hidden rounded-3xl bg-gradient-to-b from-white via-[#F8FAFF] to-[#EBF2FD] border border-[#CBD5E1]/80 px-6 pt-7 pb-6 flex flex-col items-center text-center shadow-[0_14px_34px_-12px_rgba(71,85,105,0.18)] transition-transform duration-300 hover:-translate-y-1.5">
-                      <CardBottomWaves backColor="#DDE8F9" frontColor="#EDF3FC" />
-
-                      <div className="relative z-10 flex flex-col items-center w-full">
-                        <div className="flex items-center justify-center gap-1 mb-3">
-                          <LaurelBranch side="left" color="#9EB0C9" className="w-7 h-12" />
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-b from-[#F1F5F9] via-[#CBD5E1] to-[#94A3B8] p-[3px] shadow-[0_6px_14px_-4px_rgba(100,116,139,0.45)] flex items-center justify-center">
-                            <div className="w-full h-full rounded-full bg-gradient-to-b from-[#E2E8F0] to-[#B6C3D4] border border-white/80 flex items-center justify-center font-display font-extrabold text-xl text-[#12104A]">
-                              2
-                            </div>
-                          </div>
-                          <LaurelBranch side="right" color="#9EB0C9" className="w-7 h-12" />
+                  <div className="lb-rise-in order-2 md:order-1" style={{ animationDelay: '0.06s' }}>
+                    <div className="mbu-lift mbu-flame-wrap rounded-2xl bg-white border border-[#EAE6F7] px-6 py-6 flex flex-col items-center text-center">
+                      <div className="flex items-center justify-center gap-1 mb-2.5">
+                        <LaurelBranch side="left" color="#9EB0C9" className="w-6 h-11" />
+                        <div className="w-11 h-11 rounded-full bg-gradient-to-b from-[#F1F5F9] to-[#CBD5E1] border-2 border-white shadow-sm flex items-center justify-center font-display font-bold text-lg text-[#19163B]">
+                          2
                         </div>
+                        <LaurelBranch side="right" color="#9EB0C9" className="w-6 h-11" />
+                      </div>
 
-                        <h3 className="font-display font-extrabold text-[#12104A] text-lg truncate max-w-full">
-                          {resolveName(leaders[1])}
-                        </h3>
-                        <p className="text-xs font-medium text-[#4B5563] mt-0.5 mb-4 capitalize">
-                          {leaders[1]?.role || 'Student'}
-                        </p>
+                      <h3 className="font-display font-bold text-[#19163B] text-base truncate max-w-full">
+                        {resolveName(leaders[1])}
+                      </h3>
+                      <p className="text-xs font-medium text-[#6B7280] mt-0.5 mb-3.5 capitalize">
+                        {leaders[1]?.role || 'Student'}
+                      </p>
 
-                        <div className="flex items-center justify-center gap-3 text-xs sm:text-[13px] pt-1">
-                          <span className="inline-flex items-center gap-1 font-bold text-[#EA580C]">
-                            <Flame className="w-4 h-4 text-[#F97316] fill-[#F97316]/35" aria-hidden="true" />
-                            <span>{leaders[1]?.streak_count ?? 0}d streak</span>
+                      <div className="flex items-center justify-center gap-3 text-xs font-semibold">
+                        <span className="inline-flex items-center gap-1 text-[#B45309]">
+                          <Flame className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B]/25 mbu-flame" aria-hidden="true" />
+                          <span>{leaders[1]?.streak_count ?? 0}d streak</span>
+                        </span>
+                        <span className="h-3.5 w-px bg-[#E2E8F0]" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 text-[#6D28D9] font-bold">
+                          <Star className="w-3.5 h-3.5 text-[#6D28D9] fill-[#8B5CF6]" aria-hidden="true" />
+                          <span>
+                            <AnimatedXP value={leaders[1]?.total_points ?? 0} suffix=" XP" />
                           </span>
-                          <span className="h-4 w-px bg-[#CBD5E1]" aria-hidden="true" />
-                          <span className="inline-flex items-center gap-1 font-extrabold text-[#6D28D9]">
-                            <Star className="w-4 h-4 text-[#7C3AED] fill-[#8B5CF6]" aria-hidden="true" />
-                            <span>
-                              <AnimatedXP value={leaders[1]?.total_points ?? 0} suffix=" XP" />
-                            </span>
-                          </span>
-                        </div>
+                        </span>
                       </div>
                     </div>
                   </div>
                 )}
 
-                {/* Rank 1 (Gold Champion) */}
+                {/* Rank 1 (Subtle Gold Champion) */}
                 {leaders.length >= 1 && (
-                  <div
-                    className="lb-rise-in order-1 md:order-2 md:-mt-5"
-                    style={{ animationDelay: '0.38s' }}
-                  >
-                    <div className="lb-hover-lift relative transition-transform duration-300 hover:-translate-y-1.5">
-                      <ChampionConfetti />
-
-                      {/* Floating CHAMPION crown pill */}
-                      <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FCD34D] via-[#FBBF24] to-[#F59E0B] text-[#12104A] text-xs font-extrabold uppercase tracking-wider shadow-[0_6px_18px_-4px_rgba(245,158,11,0.55)] whitespace-nowrap">
-                        <Crown className="w-3.5 h-3.5 fill-[#12104A] text-[#12104A]" aria-hidden="true" />
-                        <span>CHAMPION</span>
+                  <div className="lb-rise-in order-1 md:order-2 md:-mt-3" style={{ animationDelay: '0.22s' }}>
+                    <div className="lb-hover-lift relative transition-transform duration-200 hover:-translate-y-1">
+                      <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#F59E0B] text-white text-[10px] font-bold uppercase tracking-wider shadow-sm whitespace-nowrap">
+                        <Crown className="w-3 h-3 fill-white" aria-hidden="true" />
+                        <span>Champion</span>
                       </div>
 
-                      <div className="lb-champ-glow relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#FFFDF5] via-[#FFF6DC] to-[#FFE7A3] border-2 border-[#F59E0B] px-6 sm:px-8 pt-9 pb-7 flex flex-col items-center text-center">
-                        <CardBottomWaves backColor="#FCD87A" frontColor="#FEEB9F" />
-
-                        <div className="relative z-10 flex flex-col items-center w-full">
-                          <div className="flex items-center justify-center gap-1.5 mb-3">
-                            <LaurelBranch side="left" color="#EAB308" className="w-8 h-14" />
-                            <div className="w-14 h-14 rounded-full bg-gradient-to-b from-[#FEF08A] via-[#FACC15] to-[#D97706] p-[3px] shadow-[0_8px_20px_-4px_rgba(217,119,6,0.5)] flex items-center justify-center">
-                              <div className="w-full h-full rounded-full bg-gradient-to-b from-[#FDE047] to-[#F59E0B] border border-[#FEF9C3] flex items-center justify-center font-display font-black text-2xl text-[#12104A]">
-                                1
-                              </div>
-                            </div>
-                            <LaurelBranch side="right" color="#EAB308" className="w-8 h-14" />
+                      <div className="lb-champ-glow mbu-flame-wrap rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] px-6 pt-8 pb-7 flex flex-col items-center text-center">
+                        <div className="flex items-center justify-center gap-1.5 mb-2.5">
+                          <LaurelBranch side="left" color="#EAB308" className="w-7 h-12" />
+                          <div className="w-12 h-12 rounded-full bg-gradient-to-b from-[#FDE047] to-[#F59E0B] border-2 border-[#FEF9C3] shadow-sm flex items-center justify-center font-display font-extrabold text-xl text-[#19163B]">
+                            1
                           </div>
+                          <LaurelBranch side="right" color="#EAB308" className="w-7 h-12" />
+                        </div>
 
-                          <h3 className="font-display font-extrabold text-[#12104A] text-xl sm:text-2xl truncate max-w-full">
-                            {resolveName(leaders[0])}
-                          </h3>
-                          <p className="text-xs font-medium text-[#4B5563] mt-0.5 mb-5 capitalize">
-                            {leaders[0]?.role || 'Student'}
-                          </p>
+                        <h3 className="font-display font-bold text-[#19163B] text-lg truncate max-w-full">
+                          {resolveName(leaders[0])}
+                        </h3>
+                        <p className="text-xs font-medium text-[#6B7280] mt-0.5 mb-4 capitalize">
+                          {leaders[0]?.role || 'Student'}
+                        </p>
 
-                          <div className="flex items-center justify-center gap-3.5 text-sm pt-1">
-                            <span className="inline-flex items-center gap-1 font-bold text-[#EA580C]">
-                              <Flame className="w-4 h-4 text-[#F97316] fill-[#F97316]/35" aria-hidden="true" />
-                              <span>{leaders[0]?.streak_count ?? 0}d streak</span>
+                        <div className="flex items-center justify-center gap-3 text-xs font-semibold">
+                          <span className="inline-flex items-center gap-1 text-[#B45309]">
+                            <Flame className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B]/25 mbu-flame" aria-hidden="true" />
+                            <span>{leaders[0]?.streak_count ?? 0}d streak</span>
+                          </span>
+                          <span className="h-3.5 w-px bg-[#FDE68A]" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1 text-[#6D28D9] font-bold">
+                            <Star className="w-3.5 h-3.5 text-[#6D28D9] fill-[#8B5CF6]" aria-hidden="true" />
+                            <span>
+                              <AnimatedXP value={leaders[0]?.total_points ?? 0} suffix=" XP" />
                             </span>
-                            <span className="h-4 w-px bg-[#F59E0B]/40" aria-hidden="true" />
-                            <span className="inline-flex items-center gap-1 font-extrabold text-[#6D28D9]">
-                              <Star className="w-4 h-4 text-[#7C3AED] fill-[#8B5CF6]" aria-hidden="true" />
-                              <span>
-                                <AnimatedXP value={leaders[0]?.total_points ?? 0} suffix=" XP" />
-                              </span>
-                            </span>
-                          </div>
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -473,44 +336,35 @@ const Leaderboard = () => {
 
                 {/* Rank 3 (Soft bronze-pink) */}
                 {leaders.length >= 3 && (
-                  <div
-                    className="lb-rise-in order-3"
-                    style={{ animationDelay: '0.22s' }}
-                  >
-                    <div className="lb-hover-lift relative overflow-hidden rounded-3xl bg-gradient-to-b from-white via-[#FFF7F5] to-[#FCEBE6] border border-[#F3C8BC]/90 px-6 pt-7 pb-6 flex flex-col items-center text-center shadow-[0_14px_34px_-12px_rgba(180,104,76,0.18)] transition-transform duration-300 hover:-translate-y-1.5">
-                      <CardBottomWaves backColor="#F8D8CE" frontColor="#FDEBE6" />
-
-                      <div className="relative z-10 flex flex-col items-center w-full">
-                        <div className="flex items-center justify-center gap-1 mb-3">
-                          <LaurelBranch side="left" color="#D28F78" className="w-7 h-12" />
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-b from-[#FCE0D4] via-[#E19C82] to-[#B96E52] p-[3px] shadow-[0_6px_14px_-4px_rgba(185,110,82,0.45)] flex items-center justify-center">
-                            <div className="w-full h-full rounded-full bg-gradient-to-b from-[#F5C7B6] to-[#D48A6E] border border-[#FFF5F2] flex items-center justify-center font-display font-extrabold text-xl text-[#12104A]">
-                              3
-                            </div>
-                          </div>
-                          <LaurelBranch side="right" color="#D28F78" className="w-7 h-12" />
+                  <div className="lb-rise-in order-3" style={{ animationDelay: '0.14s' }}>
+                    <div className="mbu-lift mbu-flame-wrap rounded-2xl bg-white border border-[#EAE6F7] px-6 py-6 flex flex-col items-center text-center">
+                      <div className="flex items-center justify-center gap-1 mb-2.5">
+                        <LaurelBranch side="left" color="#D28F78" className="w-6 h-11" />
+                        <div className="w-11 h-11 rounded-full bg-gradient-to-b from-[#F9D5C6] to-[#D48A6E] border-2 border-white shadow-sm flex items-center justify-center font-display font-bold text-lg text-[#19163B]">
+                          3
                         </div>
+                        <LaurelBranch side="right" color="#D28F78" className="w-6 h-11" />
+                      </div>
 
-                        <h3 className="font-display font-extrabold text-[#12104A] text-lg truncate max-w-full">
-                          {resolveName(leaders[2])}
-                        </h3>
-                        <p className="text-xs font-medium text-[#4B5563] mt-0.5 mb-4 capitalize">
-                          {leaders[2]?.role || 'Student'}
-                        </p>
+                      <h3 className="font-display font-bold text-[#19163B] text-base truncate max-w-full">
+                        {resolveName(leaders[2])}
+                      </h3>
+                      <p className="text-xs font-medium text-[#6B7280] mt-0.5 mb-3.5 capitalize">
+                        {leaders[2]?.role || 'Student'}
+                      </p>
 
-                        <div className="flex items-center justify-center gap-3 text-xs sm:text-[13px] pt-1">
-                          <span className="inline-flex items-center gap-1 font-bold text-[#EA580C]">
-                            <Flame className="w-4 h-4 text-[#F97316] fill-[#F97316]/35" aria-hidden="true" />
-                            <span>{leaders[2]?.streak_count ?? 0}d streak</span>
+                      <div className="flex items-center justify-center gap-3 text-xs font-semibold">
+                        <span className="inline-flex items-center gap-1 text-[#B45309]">
+                          <Flame className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B]/25 mbu-flame" aria-hidden="true" />
+                          <span>{leaders[2]?.streak_count ?? 0}d streak</span>
+                        </span>
+                        <span className="h-3.5 w-px bg-[#F3D2C8]" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 text-[#6D28D9] font-bold">
+                          <Star className="w-3.5 h-3.5 text-[#6D28D9] fill-[#8B5CF6]" aria-hidden="true" />
+                          <span>
+                            <AnimatedXP value={leaders[2]?.total_points ?? 0} suffix=" XP" />
                           </span>
-                          <span className="h-4 w-px bg-[#E5BFB3]" aria-hidden="true" />
-                          <span className="inline-flex items-center gap-1 font-extrabold text-[#6D28D9]">
-                            <Star className="w-4 h-4 text-[#7C3AED] fill-[#8B5CF6]" aria-hidden="true" />
-                            <span>
-                              <AnimatedXP value={leaders[2]?.total_points ?? 0} suffix=" XP" />
-                            </span>
-                          </span>
-                        </div>
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -518,26 +372,23 @@ const Leaderboard = () => {
               </section>
             )}
 
-            {/* Full Rankings Table (Glass container) */}
-            <section
-              aria-label="Rankings table"
-              className="bg-white/75 backdrop-blur-xl border border-white/90 rounded-3xl overflow-hidden shadow-[0_18px_48px_-14px_rgba(109,40,217,0.16)]"
-            >
+            {/* Full Rankings Table */}
+            <section aria-label="Rankings table" className="saas-card overflow-hidden">
               {filteredLeaders.length === 0 ? (
                 <div className="p-12 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[#EDE9FE] flex items-center justify-center mx-auto">
+                  <div className="w-11 h-11 rounded-xl bg-[#F5F3FF] flex items-center justify-center mx-auto">
                     <Search className="w-5 h-5 text-[#6D28D9]" />
                   </div>
-                  <h3 className="text-base font-bold text-[#12104A]">
+                  <h3 className="text-sm font-bold text-[#19163B]">
                     No contestants matching &ldquo;{searchTerm}&rdquo;
                   </h3>
-                  <p className="text-xs text-[#4B5563]">
+                  <p className="text-xs text-[#6B7280]">
                     Try checking the spelling or search by name or email.
                   </p>
                   <button
                     type="button"
                     onClick={() => setSearchTerm('')}
-                    className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EDE9FE] hover:bg-[#DDD6FE] text-[#6D28D9] text-xs font-bold transition"
+                    className="mbu-btn-press inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#F5F3FF] hover:bg-[#EDE9FE] text-[#6D28D9] text-xs font-semibold"
                   >
                     <X className="w-3.5 h-3.5" />
                     <span>Clear search</span>
@@ -547,87 +398,87 @@ const Leaderboard = () => {
                 <>
                   {/* Desktop & Tablet Table */}
                   <div className="hidden md:block overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead className="bg-white/60 border-b border-[#E9E2FE] text-[11px] uppercase font-bold text-[#4B5563] tracking-wider">
+                    <table className="w-full table-fixed text-left text-sm">
+                      <thead className="bg-[#F8F7FF] border-b border-[#E9E5FA] text-[11px] uppercase font-semibold text-[#6B7280] tracking-wider">
                         <tr>
-                          <th className="py-4 px-6">
+                          <th className="py-3.5 px-5 w-[13%]">
                             <span className="inline-flex items-center gap-1.5">
-                              <Crown className="w-4 h-4 text-[#6D28D9] fill-[#8B5CF6]/30" aria-hidden="true" />
+                              <Crown className="w-3.5 h-3.5 text-[#6D28D9]" aria-hidden="true" />
                               <span>Rank</span>
                             </span>
                           </th>
-                          <th className="py-4 px-6">
+                          <th className="py-3.5 px-5 w-[39%]">
                             <span className="inline-flex items-center gap-1.5">
-                              <Users className="w-4 h-4 text-[#6D28D9] fill-[#8B5CF6]/20" aria-hidden="true" />
+                              <Users className="w-3.5 h-3.5 text-[#6D28D9]" aria-hidden="true" />
                               <span>Contestant</span>
                             </span>
                           </th>
-                          <th className="py-4 px-6 text-center">
+                          <th className="py-3.5 px-5 w-[16%] text-center">
                             <span className="inline-flex items-center gap-1.5">
-                              <User className="w-4 h-4 text-[#6D28D9] fill-[#8B5CF6]/20" aria-hidden="true" />
+                              <User className="w-3.5 h-3.5 text-[#6D28D9]" aria-hidden="true" />
                               <span>Role</span>
                             </span>
                           </th>
-                          <th className="py-4 px-6 text-center">
+                          <th className="py-3.5 px-5 w-[16%] text-center">
                             <span className="inline-flex items-center gap-1.5">
-                              <Flame className="w-4 h-4 text-[#6D28D9] fill-[#8B5CF6]/25" aria-hidden="true" />
+                              <Flame className="w-3.5 h-3.5 text-[#6D28D9]" aria-hidden="true" />
                               <span>Streak</span>
                             </span>
                           </th>
-                          <th className="py-4 px-6 text-right">
+                          <th className="py-3.5 px-5 w-[16%] text-right">
                             <span className="inline-flex items-center justify-end gap-1.5">
-                              <Star className="w-4 h-4 text-[#6D28D9] fill-[#8B5CF6]" aria-hidden="true" />
+                              <Star className="w-3.5 h-3.5 text-[#6D28D9]" aria-hidden="true" />
                               <span>Total XP</span>
                             </span>
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EDE9FE]">
+                      <tbody className="divide-y divide-[#F3F0FC]">
                         {filteredLeaders.map((student, index) => {
                           const isCurrent = currentUser?.id === student.id;
                           const studentName = resolveName(student);
-                          const delay = `${Math.min(index, 12) * 0.04}s`;
+                          const delay = `${Math.min(index, 12) * 0.03}s`;
 
                           return (
                             <tr
                               key={student.id || index}
                               style={{ animationDelay: delay }}
-                              className={`lb-row-in transition-colors duration-200 ${
+                              className={`lb-row-in group mbu-flame-wrap transition-colors duration-150 ${
                                 isCurrent
-                                  ? 'bg-[#EDE9FE]/85 shadow-[inset_4px_0_0_#6D28D9]'
-                                  : 'bg-white/40 hover:bg-[#F3EEFF]/80'
+                                  ? 'bg-[#F5F3FF] shadow-[inset_3px_0_0_#6D28D9]'
+                                  : 'bg-white hover:bg-[#F8F7FF]'
                               }`}
                             >
-                              <td className="py-3.5 px-6 whitespace-nowrap">
+                              <td className="py-3 px-5 whitespace-nowrap">
                                 {index === 0 ? (
-                                  <span className="inline-flex items-center gap-2 font-extrabold text-[#D97706]">
-                                    <Crown className="w-5 h-5 text-[#F59E0B] fill-[#F59E0B]" aria-hidden="true" />
+                                  <span className="inline-flex items-center gap-2 font-bold text-[#B45309]">
+                                    <Crown className="w-4 h-4 text-[#F59E0B] fill-[#F59E0B]" aria-hidden="true" />
                                     <span>#1</span>
                                   </span>
                                 ) : index === 1 ? (
                                   <span className="inline-flex items-center gap-2 font-bold text-[#475569]">
-                                    <Crown className="w-5 h-5 text-[#94A3B8] fill-[#94A3B8]" aria-hidden="true" />
+                                    <Crown className="w-4 h-4 text-[#94A3B8] fill-[#94A3B8]" aria-hidden="true" />
                                     <span>#2</span>
                                   </span>
                                 ) : index === 2 ? (
                                   <span className="inline-flex items-center gap-2 font-bold text-[#9A553B]">
-                                    <Crown className="w-5 h-5 text-[#C97E62] fill-[#C97E62]" aria-hidden="true" />
+                                    <Crown className="w-4 h-4 text-[#C97E62] fill-[#C97E62]" aria-hidden="true" />
                                     <span>#3</span>
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-2 font-bold text-[#4B5563] pl-1">
+                                  <span className="inline-flex items-center font-semibold text-[#6B7280] pl-1">
                                     #{index + 1}
                                   </span>
                                 )}
                               </td>
 
-                              <td className="py-3.5 px-6">
+                              <td className="py-3 px-5">
                                 <div className="flex items-center gap-3 min-w-0">
-                                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#3B82F6] to-[#1D4ED8] flex items-center justify-center font-bold text-sm text-white shrink-0 shadow-[0_4px_10px_-2px_rgba(37,99,235,0.4)]">
+                                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#3B82F6] to-[#1D4ED8] flex items-center justify-center font-bold text-xs text-white shrink-0 transition-transform duration-200 group-hover:scale-105">
                                     {studentName.charAt(0).toUpperCase()}
                                   </div>
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <span className="font-bold text-[#12104A] truncate">
+                                    <span className="font-semibold text-[#19163B] truncate" title={studentName}>
                                       {studentName}
                                     </span>
                                     {isCurrent && (
@@ -639,21 +490,21 @@ const Leaderboard = () => {
                                 </div>
                               </td>
 
-                              <td className="py-3.5 px-6 text-center">
-                                <span className="inline-block capitalize text-xs font-semibold px-3.5 py-1 rounded-full bg-[#EDE9FE] text-[#6D28D9] border border-[#DDD6FE]">
+                              <td className="py-3 px-5 text-center">
+                                <span className="inline-block capitalize text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F3FF] text-[#6D28D9] border border-[#E2D9FD]">
                                   {student.role || 'student'}
                                 </span>
                               </td>
 
-                              <td className="py-3.5 px-6 text-center whitespace-nowrap">
-                                <span className="inline-flex items-center gap-1.5 text-[#EA580C] font-bold text-sm">
-                                  <Flame className="w-4 h-4 text-[#F97316] fill-[#F97316]/35" aria-hidden="true" />
+                              <td className="py-3 px-5 text-center whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1 text-[#B45309] font-semibold text-xs">
+                                  <Flame className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B]/25 mbu-flame" aria-hidden="true" />
                                   <span>{student.streak_count ?? 0} days</span>
                                 </span>
                               </td>
 
-                              <td className="py-3.5 px-6 text-right whitespace-nowrap">
-                                <span className="inline-flex items-center px-4 py-1 rounded-full bg-[#EDE9FE] text-[#6D28D9] font-extrabold text-sm">
+                              <td className="py-3 px-5 text-right whitespace-nowrap">
+                                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F5F3FF] text-[#6D28D9] font-bold text-xs border border-[#E2D9FD]">
                                   <AnimatedXP value={student.total_points ?? 0} suffix=" pts" />
                                 </span>
                               </td>
@@ -665,20 +516,18 @@ const Leaderboard = () => {
                   </div>
 
                   {/* Mobile Stacked Cards */}
-                  <div className="md:hidden divide-y divide-[#EDE9FE]">
+                  <div className="md:hidden divide-y divide-[#F3F0FC]">
                     {filteredLeaders.map((student, index) => {
                       const isCurrent = currentUser?.id === student.id;
                       const studentName = resolveName(student);
-                      const delay = `${Math.min(index, 12) * 0.04}s`;
 
                       return (
                         <div
                           key={student.id || index}
-                          style={{ animationDelay: delay }}
-                          className={`lb-row-in p-4 flex items-center justify-between gap-3 transition-colors ${
+                          className={`p-4 flex items-center justify-between gap-3 ${
                             isCurrent
-                              ? 'bg-[#EDE9FE]/85 shadow-[inset_4px_0_0_#6D28D9]'
-                              : 'bg-white/50 hover:bg-[#F3EEFF]/80'
+                              ? 'bg-[#F5F3FF] shadow-[inset_3px_0_0_#6D28D9]'
+                              : 'bg-white hover:bg-[#F8F7FF]'
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
@@ -690,28 +539,18 @@ const Leaderboard = () => {
                               ) : index === 2 ? (
                                 <Crown className="w-4 h-4 text-[#C97E62] fill-[#C97E62]" aria-hidden="true" />
                               ) : null}
-                              <span
-                                className={`text-xs font-extrabold ${
-                                  index === 0
-                                    ? 'text-[#D97706]'
-                                    : index === 1
-                                    ? 'text-[#475569]'
-                                    : index === 2
-                                    ? 'text-[#9A553B]'
-                                    : 'text-[#4B5563]'
-                                }`}
-                              >
+                              <span className="text-xs font-bold text-[#6B7280]">
                                 #{index + 1}
                               </span>
                             </div>
 
-                            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#3B82F6] to-[#1D4ED8] flex items-center justify-center font-bold text-sm text-white shrink-0 shadow-sm">
+                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#3B82F6] to-[#1D4ED8] flex items-center justify-center font-bold text-xs text-white shrink-0">
                               {studentName.charAt(0).toUpperCase()}
                             </div>
 
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5 min-w-0">
-                                <span className="font-bold text-sm text-[#12104A] truncate">
+                                <span className="font-semibold text-sm text-[#19163B] truncate">
                                   {studentName}
                                 </span>
                                 {isCurrent && (
@@ -721,18 +560,18 @@ const Leaderboard = () => {
                                 )}
                               </div>
                               <div className="flex items-center gap-2 mt-1">
-                                <span className="capitalize text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EDE9FE] text-[#6D28D9]">
+                                <span className="capitalize text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F5F3FF] text-[#6D28D9]">
                                   {student.role || 'student'}
                                 </span>
-                                <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#EA580C]">
-                                  <Flame className="w-3 h-3 text-[#F97316] fill-[#F97316]/35" aria-hidden="true" />
+                                <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#B45309]">
+                                  <Flame className="w-3 h-3 text-[#F59E0B]" aria-hidden="true" />
                                   <span>{student.streak_count ?? 0}d</span>
                                 </span>
                               </div>
                             </div>
                           </div>
 
-                          <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#EDE9FE] text-[#6D28D9] font-extrabold text-xs whitespace-nowrap shrink-0">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#F5F3FF] text-[#6D28D9] font-bold text-xs border border-[#E2D9FD] whitespace-nowrap shrink-0">
                             <AnimatedXP value={student.total_points ?? 0} suffix=" pts" />
                           </span>
                         </div>

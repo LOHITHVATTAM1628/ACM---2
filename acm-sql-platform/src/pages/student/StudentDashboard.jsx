@@ -9,15 +9,26 @@ import {
   Calendar,
   ArrowRight,
   Play,
-  CheckCircle2,
+  Check,
   Loader2,
   Lock,
+  LockOpen,
   Search,
   Code2,
-  Zap
+  Zap,
+  ChevronRight,
 } from 'lucide-react';
 
 import ThankYouScreen from '../../components/ThankYouScreen';
+
+const resolveName = (student) => {
+  const raw =
+    student?.name ||
+    student?.full_name ||
+    student?.email?.split('@')[0] ||
+    'ACM Contestant';
+  return raw.includes('@') ? raw.split('@')[0] : raw;
+};
 
 const StudentDashboard = () => {
   const { user, profile } = useAuth();
@@ -96,165 +107,187 @@ const StudentDashboard = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen animate-[fadeIn_0.6s_ease-out]">
-      {/* Full-Width Soft Lavender Hero Section */}
-      <section className="relative overflow-hidden lavender-hero-bg pt-8 pb-24 sm:pt-12 sm:pb-32 px-4 sm:px-6 lg:px-8">
-        {/* Subtle Layered Ambient Glows */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-purple-300/30 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-10 -right-24 w-96 h-96 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
+    <div className="flex-1 flex flex-col w-full bg-[#F8F7FF] text-[#19163B]">
+      {/* Compact Two-Column Hero Section */}
+      <section className="lavender-hero-bg border-b border-[#EAE6F7]">
+        <div className="app-container py-8 lg:py-10">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 lg:gap-12">
+            {/* Left: Badge, Heading, Description, Search & Quick Actions */}
+            <div className="flex-1 min-w-0 max-w-2xl space-y-4">
+              <div className="space-y-2.5">
+                <span className="mbu-enter inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-white border border-[#E2D9FD] text-[#6D28D9] text-xs font-semibold">
+                  <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>21-Day SQL Contest</span>
+                </span>
 
-        <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
-          {/* Floating Central SQL Illustration */}
-          <div className="flex justify-center">
-            <img
-              src="/hero-sql.png"
-              alt="3D SQL database illustration"
-              className="h-[130px] sm:h-[180px] w-auto object-contain animate-float"
-            />
-          </div>
+                <h1
+                  className="mbu-enter font-display text-3xl sm:text-[36px] lg:text-[40px] font-bold tracking-tight text-[#19163B] leading-[1.15]"
+                  style={{ animationDelay: '0.06s' }}
+                >
+                  Master SQL,{' '}
+                  <span className="text-[#6D28D9]">{displayName}</span>
+                </h1>
 
-          {/* Hero Heading & Supporting Description */}
-          <div className="space-y-3 animate-fade-in-up">
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-indigo-950 tracking-tight leading-tight">
-              Master SQL, <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600">{displayName}</span>
-            </h1>
-            <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
-              Explore the 21-Day ACM SQL Contest, practice real-world queries in our interactive playground, and climb the chapter leaderboard.
-            </p>
-          </div>
+                <p
+                  className="mbu-enter text-sm text-[#6B7280] leading-relaxed max-w-xl"
+                  style={{ animationDelay: '0.12s' }}
+                >
+                  Practice real-world SQL queries across the 21-day sprint, track your daily streak, and climb the chapter leaderboard.
+                </p>
+              </div>
 
-          {/* Prominent Pill-Shaped Search Bar */}
-          <form
-            onSubmit={handleSearchSubmit}
-            className="max-w-2xl mx-auto pt-2"
-          >
-            <div className="flex items-center bg-white rounded-full p-1.5 sm:p-2 shadow-lavender border border-purple-100/90 focus-within:ring-2 focus-within:ring-purple-400/40 transition-all">
-              <Search className="w-5 h-5 text-purple-400 ml-3 sm:ml-4 shrink-0" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search SQL challenges, topics, or day number..."
-                className="w-full bg-transparent px-3 sm:px-4 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="px-5 sm:px-7 py-2.5 rounded-full bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-purple-500/25 hover:-translate-y-0.5 transition-all shrink-0"
+              {/* Search Bar */}
+              <form
+                onSubmit={handleSearchSubmit}
+                className="mbu-enter max-w-xl"
+                style={{ animationDelay: '0.18s' }}
               >
-                Search
-              </button>
-            </div>
-          </form>
+                <div className="flex items-center h-11 bg-white rounded-xl pl-3.5 pr-1.5 border border-[#DDD6FE] focus-within:ring-2 focus-within:ring-[#8B5CF6]/20 focus-within:border-[#6D28D9] transition-all duration-200">
+                  <Search className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search SQL challenges, topics, or day number..."
+                    aria-label="Search SQL challenges"
+                    className="w-full bg-transparent px-3 text-sm text-[#19163B] placeholder-[#9CA3AF] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="group inline-flex items-center gap-1.5 h-8 px-4 rounded-lg bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-[13px] font-semibold mbu-btn-press shrink-0"
+                  >
+                    <span>Search</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </form>
 
-          {/* Quick Access Pill Elements */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-2">
-            {todaysChallenge && (
-              <Link
-                to={`/student/contest/day/${parseInt(todaysChallenge.day_number, 10) || 1}`}
-                className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/85 hover:bg-white border border-purple-100 text-indigo-950 text-xs font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
+              {/* Quick Actions */}
+              <div
+                className="mbu-enter flex flex-wrap items-center gap-2"
+                style={{ animationDelay: '0.24s' }}
               >
-                <Play className="w-3.5 h-3.5 text-purple-600 fill-purple-600/20" />
-                <span>Solve Day {todaysChallenge.day_number}</span>
-              </Link>
-            )}
+                {todaysChallenge && (
+                  <Link
+                    to={`/student/contest/day/${parseInt(todaysChallenge.day_number, 10) || 1}`}
+                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white hover:bg-[#F5F3FF] border border-[#EAE6F7] text-[#19163B] text-[13px] font-medium mbu-lift"
+                  >
+                    <Play className="w-3.5 h-3.5 text-[#6D28D9]" aria-hidden="true" />
+                    <span>Solve Day {todaysChallenge.day_number}</span>
+                  </Link>
+                )}
 
-            <Link
-              to="/student/contest"
-              className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/85 hover:bg-white border border-purple-100 text-indigo-950 text-xs font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
-            >
-              <Calendar className="w-3.5 h-3.5 text-purple-600" />
-              <span>21-Day Sprint</span>
-            </Link>
+                <Link
+                  to="/student/contest"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white hover:bg-[#F5F3FF] border border-[#EAE6F7] text-[#19163B] text-[13px] font-medium mbu-lift"
+                >
+                  <Calendar className="w-3.5 h-3.5 text-[#6D28D9]" aria-hidden="true" />
+                  <span>21-Day Sprint</span>
+                </Link>
 
-            <Link
-              to="/student/leaderboard"
-              className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/85 hover:bg-white border border-purple-100 text-indigo-950 text-xs font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
-            >
-              <Trophy className="w-3.5 h-3.5 text-purple-600" />
-              <span>Leaderboard</span>
-            </Link>
+                <Link
+                  to="/student/leaderboard"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white hover:bg-[#F5F3FF] border border-[#EAE6F7] text-[#19163B] text-[13px] font-medium mbu-lift"
+                >
+                  <Trophy className="w-3.5 h-3.5 text-[#6D28D9]" aria-hidden="true" />
+                  <span>Leaderboard</span>
+                </Link>
 
-            <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/85 border border-purple-100 text-indigo-950 text-xs font-semibold shadow-sm">
-              <Flame className="w-3.5 h-3.5 text-amber-500" />
-              <span>{streak}d Streak</span>
+                <div className="mbu-flame-wrap inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[13px] font-semibold mbu-lift">
+                  <Flame className="w-3.5 h-3.5 text-[#F59E0B] mbu-flame" aria-hidden="true" />
+                  <span>{streak}d Streak</span>
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#F5F3FF] border border-[#DDD6FE] text-[#6D28D9] text-[13px] font-semibold mbu-lift">
+                  <Zap className="w-3.5 h-3.5 text-[#6D28D9]" aria-hidden="true" />
+                  <span>{points} XP</span>
+                </div>
+              </div>
             </div>
 
-            <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/85 border border-purple-100 text-indigo-950 text-xs font-semibold shadow-sm">
-              <Zap className="w-3.5 h-3.5 text-purple-600" />
-              <span>{points} XP</span>
+            {/* Right: SQL Database Illustration (gentle float, subtle rotate, purple/blue soft glow) */}
+            <div className="hidden md:flex items-center justify-center shrink-0 pr-2">
+              <div className="relative flex items-center justify-center">
+                <div
+                  aria-hidden="true"
+                  className="mbu-hero-aura pointer-events-none absolute -inset-6 rounded-full"
+                />
+                <img
+                  src="/hero-sql.png"
+                  alt="3D SQL database illustration"
+                  className="mbu-hero-img relative z-10 h-[180px] lg:h-[210px] w-auto max-w-[300px] object-contain"
+                />
+              </div>
             </div>
           </div>
-        </div>
-
-        {/* Flowing Abstract Wave Shapes at Bottom of Hero */}
-        <div className="absolute bottom-0 left-0 right-0 pointer-events-none leading-none">
-          <svg
-            viewBox="0 0 1440 120"
-            className="w-full h-16 sm:h-24 fill-[#f7f6fd]"
-            preserveAspectRatio="none"
-          >
-            <path d="M0,64 C240,120 480,10 720,64 C960,118 1200,20 1440,64 L1440,120 L0,120 Z" />
-          </svg>
         </div>
       </section>
 
-      {/* Main Content Area */}
-      <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 -mt-6 pb-16 space-y-8 relative z-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left Column: 21-Day Contest Timeline Preview (8 cols) */}
-          <div id="contest-sprint-grid" className="lg:col-span-8 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 rounded-xl bg-purple-100 flex items-center justify-center">
-                  <Calendar className="w-4 h-4 text-purple-700" />
+      {/* Main Dashboard Content: 70:30 Centered Two-Column Layout */}
+      <div className="app-container py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,70fr)_minmax(0,30fr)] gap-6 items-start">
+          {/* LEFT (70%): 21-Day SQL Contest Sprint */}
+          <section
+            id="contest-sprint-grid"
+            className="mbu-enter saas-card p-6 space-y-5"
+            style={{ animationDelay: '0.16s' }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F3F0FC]">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-[#F5F3FF] border border-[#E2D9FD] text-[#6D28D9] flex items-center justify-center shrink-0">
+                  <Calendar className="w-4 h-4" aria-hidden="true" />
                 </div>
-                <h2 className="font-display text-base sm:text-lg font-bold text-indigo-950">
-                  21-Day SQL Contest Sprint
-                </h2>
+                <div>
+                  <h2 className="font-display text-xl font-bold text-[#19163B] leading-tight">
+                    21-Day SQL Contest Sprint
+                  </h2>
+                  <p className="text-[13px] text-[#6B7280] mt-0.5">
+                    Daily challenges unlocked by chapter leads
+                  </p>
+                </div>
               </div>
+
               <Link
                 to="/student/contest"
-                className="text-xs font-semibold text-purple-600 hover:text-purple-800 flex items-center space-x-1"
+                className="group inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#6D28D9] hover:text-[#5B21B6] transition-colors whitespace-nowrap"
               >
                 <span>View Full Contest</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </div>
 
             {loading ? (
-              <div className="py-16 flex justify-center glass-card">
-                <Loader2 className="w-8 h-8 text-purple-600 animate-spin" />
+              <div className="py-16 flex flex-col items-center justify-center gap-3">
+                <Loader2 className="w-7 h-7 text-[#6D28D9] animate-spin motion-reduce:animate-none" />
+                <p className="text-sm text-[#6B7280]">Loading challenges...</p>
               </div>
             ) : filteredChallenges.length === 0 ? (
-              <div className="py-12 text-center glass-card text-sm text-slate-500">
-                No challenges match "{searchQuery}".
+              <div className="py-12 text-center rounded-xl bg-[#F8F7FF] border border-dashed border-[#DDD6FE] text-sm text-[#6B7280]">
+                No challenges match &ldquo;{searchQuery}&rdquo;.
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
-                {filteredChallenges.map((c) => {
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-3 auto-rows-fr">
+                {filteredChallenges.map((c, idx) => {
                   const day = parseInt(c.day_number, 10) || 1;
+                  const dayLabel = `Day ${day}`;
                   const isUnlocked = Boolean(c.is_unlocked);
                   const isCompleted = isUnlocked && streak >= day;
                   const isCurrent = isUnlocked && !isCompleted;
+                  const enterDelay = `${Math.min(idx, 14) * 0.025}s`;
 
                   if (!isUnlocked) {
                     return (
                       <div
                         key={c.id || day}
-                        className="p-3 rounded-2xl border border-purple-100/70 bg-white/50 text-center flex flex-col justify-between opacity-65 cursor-not-allowed select-none"
+                        style={{ animationDelay: enterDelay }}
+                        className="mbu-card-enter h-[106px] p-3 rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] flex flex-col justify-between select-none cursor-not-allowed"
                       >
-                        <div className="flex justify-between items-center text-[10px] font-bold text-slate-400">
-                          <span className="font-mono">D{day}</span>
-                          <Lock className="w-3 h-3 text-slate-400" />
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-[#6B7280]">{dayLabel}</span>
+                          <Lock className="w-3.5 h-3.5 text-[#9CA3AF]" aria-hidden="true" />
                         </div>
-                        <div className="my-2">
-                          <span className="text-xs font-bold truncate block text-slate-400">
-                            Locked
-                          </span>
-                        </div>
-                        <span className="text-[10px] font-semibold text-slate-400">
-                          +{c.points} XP
-                        </span>
+                        <span className="text-sm font-semibold text-[#6B7280]">Locked</span>
+                        <span className="text-xs font-medium text-[#6B7280]">+{c.points} XP</span>
                       </div>
                     );
                   }
@@ -263,105 +296,164 @@ const StudentDashboard = () => {
                     <Link
                       key={c.id || day}
                       to={`/student/contest/day/${day}`}
-                      className={`p-3 rounded-2xl border text-center transition-all flex flex-col justify-between group hover:-translate-y-0.5 ${
+                      style={{ animationDelay: enterDelay }}
+                      className={`mbu-card-enter mbu-lift h-[106px] p-3 rounded-xl flex flex-col justify-between group ${
                         isCompleted
-                          ? 'bg-emerald-50/90 border-emerald-200 text-emerald-800 shadow-sm'
+                          ? 'bg-[#ECFDF5] border border-[#A7F3D0] hover:border-[#10B981]'
                           : isCurrent
-                          ? 'bg-white border-purple-400 ring-2 ring-purple-300/50 shadow-lavender'
-                          : 'bg-white/90 border-purple-100 text-slate-700 hover:border-purple-300 shadow-sm'
+                          ? 'bg-white border-2 border-[#6D28D9] hover:bg-[#F8F7FF]'
+                          : 'bg-white border border-[#E2D9FD] hover:border-[#6D28D9]'
                       }`}
                     >
-                      <div className="flex justify-between items-center text-[10px] font-bold">
-                        <span className="font-mono text-purple-700">D{day}</span>
-                        {isCompleted && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
+                      <div className="flex items-center justify-between">
+                        <span className={`text-xs font-bold ${isCompleted ? 'text-[#059669]' : 'text-[#6D28D9]'}`}>
+                          {dayLabel}
+                        </span>
+                        {isCompleted ? (
+                          <span className="w-4 h-4 rounded-full bg-[#10B981] text-white flex items-center justify-center shrink-0">
+                            <Check className="w-2.5 h-2.5" strokeWidth={3} aria-hidden="true" />
+                          </span>
+                        ) : (
+                          <LockOpen className="w-3.5 h-3.5 text-[#6D28D9] shrink-0" aria-hidden="true" />
+                        )}
                       </div>
-                      <div className="my-2">
-                        <span
-                          className={`text-xs font-bold truncate block ${
-                            isCurrent ? 'text-purple-700' : 'text-indigo-950'
-                          }`}
-                        >
+
+                      <div>
+                        <span className="text-sm font-semibold text-[#19163B] block truncate">
                           {c.difficulty || 'Easy'}
                         </span>
+                        <span className={`text-xs font-semibold block ${isCompleted ? 'text-[#059669]' : 'text-[#6D28D9]'}`}>
+                          +{c.points} XP
+                        </span>
                       </div>
-                      <span className="text-[10px] font-semibold text-slate-500 group-hover:text-purple-600 transition">
-                        +{c.points} XP
-                      </span>
+
+                      <div className="flex items-center justify-between text-xs font-semibold">
+                        {isCompleted ? (
+                          <span className="text-[#059669]">Solved</span>
+                        ) : (
+                          <>
+                            <span className="text-[#6D28D9]">Solve</span>
+                            <ChevronRight className="w-3.5 h-3.5 text-[#6D28D9] group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                          </>
+                        )}
+                      </div>
                     </Link>
                   );
                 })}
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Right Column: Leaderboard Podium & Quick Info (4 cols) */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="glass-card p-6 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-purple-100">
-                <div className="flex items-center space-x-2">
-                  <Trophy className="w-4 h-4 text-amber-500" />
-                  <h2 className="font-display text-sm font-bold text-indigo-950">
-                    Chapter Leaderboard
+          {/* RIGHT (30%): Chapter Leaderboard + SQL Sandbox */}
+          <aside className="space-y-6">
+            {/* Chapter Leaderboard */}
+            <div
+              className="mbu-enter saas-card p-6 space-y-4"
+              style={{ animationDelay: '0.22s' }}
+            >
+              <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#F3F0FC]">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Trophy className="w-5 h-5 text-[#F59E0B] shrink-0" aria-hidden="true" />
+                  <h2 className="font-display text-xl font-bold text-[#19163B] truncate">
+                    Leaderboard
                   </h2>
                 </div>
                 <Link
                   to="/student/leaderboard"
-                  className="text-xs font-semibold text-purple-600 hover:text-purple-800"
+                  className="group inline-flex items-center gap-1 text-[13px] font-semibold text-[#6D28D9] hover:text-[#5B21B6] transition-colors shrink-0"
                 >
-                  Full Board
+                  <span>Full Board</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </div>
 
-              <div className="space-y-2.5">
-                {topStudents.map((st, index) => (
-                  <div
-                    key={st.id}
-                    className="p-3 rounded-2xl bg-[#f7f6fd] border border-purple-100/80 flex items-center justify-between"
-                  >
-                    <div className="flex items-center space-x-3 min-w-0">
-                      <span
-                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                          index === 0
-                            ? 'bg-amber-400 text-amber-950'
-                            : index === 1
-                            ? 'bg-slate-200 text-slate-800'
-                            : 'bg-purple-200 text-purple-900'
+              {loading ? (
+                <div className="py-8 flex justify-center">
+                  <Loader2 className="w-6 h-6 text-[#6D28D9] animate-spin motion-reduce:animate-none" />
+                </div>
+              ) : topStudents.length === 0 ? (
+                <p className="py-6 text-center text-sm text-[#6B7280]">
+                  No rankings yet. Solve a challenge to lead the board!
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {topStudents.map((st, index) => {
+                    const studentName = resolveName(st);
+                    const isFirst = index === 0;
+
+                    return (
+                      <div
+                        key={st.id || index}
+                        style={{ animationDelay: `${0.26 + index * 0.04}s` }}
+                        className={`mbu-card-enter mbu-lift mbu-flame-wrap rounded-xl px-3.5 py-3 flex items-center justify-between gap-3 border ${
+                          isFirst
+                            ? 'bg-[#FFFBEB] border-[#FDE68A]'
+                            : 'bg-white border-[#EAE6F7]'
                         }`}
                       >
-                        {index + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-indigo-950 truncate">
-                          {st.name || st.full_name || 'Contestant'}
-                        </p>
-                        <p className="text-[11px] text-slate-500">{st.streak_count || 0}d streak</p>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                              isFirst
+                                ? 'bg-[#F59E0B] text-white'
+                                : 'bg-[#F3F4F6] text-[#19163B]'
+                            }`}
+                          >
+                            {index + 1}
+                          </span>
+
+                          <div className="min-w-0">
+                            <p
+                              title={studentName}
+                              className="text-sm font-semibold text-[#19163B] truncate"
+                            >
+                              {studentName}
+                            </p>
+                            <p className="inline-flex items-center gap-1 text-xs text-[#6B7280]">
+                              <Flame className="w-3.5 h-3.5 text-[#F59E0B] mbu-flame" aria-hidden="true" />
+                              <span>{st.streak_count ?? 0}d streak</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <span className="text-[13px] font-bold text-[#6D28D9] whitespace-nowrap shrink-0">
+                          {st.total_points ?? 0} XP
+                        </span>
                       </div>
-                    </div>
-                    <span className="text-xs font-bold text-purple-700 shrink-0">
-                      {st.total_points || 0} pts
-                    </span>
-                  </div>
-                ))}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            <div className="rounded-3xl p-6 bg-gradient-to-br from-purple-600 to-indigo-600 text-white shadow-lavender space-y-3">
-              <div className="flex items-center space-x-2">
-                <Code2 className="w-4 h-4 text-purple-200" />
-                <h3 className="font-display text-sm font-bold">SQL Sandbox Playground</h3>
+            {/* SQL Sandbox Playground */}
+            <div
+              className="mbu-enter mbu-lift rounded-2xl p-6 bg-[#2E1065] text-white border border-[#4C1D95] space-y-4"
+              style={{ animationDelay: '0.28s' }}
+            >
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 transition-transform duration-200 hover:scale-105">
+                  <Code2 className="w-5 h-5 text-white" aria-hidden="true" />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <h3 className="font-display text-base font-bold text-white">
+                    SQL Sandbox Playground
+                  </h3>
+                  <p className="text-[13px] text-white/80 leading-relaxed">
+                    Test custom queries, practice JOINs, and experiment with SQL independently.
+                  </p>
+                </div>
               </div>
-              <p className="text-xs text-purple-100 leading-relaxed">
-                Test custom queries, experiment with JOINs, and practice writing SQL independently.
-              </p>
+
               <Link
                 to="/student/contest"
-                className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white text-purple-700 text-xs font-semibold hover:bg-purple-50 transition-colors"
+                className="group inline-flex items-center justify-center gap-1.5 w-full h-10 rounded-lg bg-white text-[#2E1065] text-[13px] font-semibold hover:bg-[#F8F7FF] mbu-btn-press"
               >
                 <span>Launch Playground</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
     </div>
