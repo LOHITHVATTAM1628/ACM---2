@@ -88,6 +88,20 @@ const ChallengePlayground = () => {
   const [sqlTimeLeft, setSqlTimeLeft] = useState(300);
   const [isSqlLocked, setIsSqlLocked] = useState(false);
 
+  // Attempt fullscreen on mount
+  useEffect(() => {
+    const enterFullscreen = async () => {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch {
+        // Browsers may block auto-fullscreen without a direct user gesture
+      }
+    };
+    enterFullscreen();
+  }, []);
+
   // Pre-load sql.js WASM
   useEffect(() => {
     let isMounted = true;
@@ -198,6 +212,27 @@ const ChallengePlayground = () => {
 
           // Fetch knowledge check quiz questions and check for existing attempt
           fetchQuizQuestionsAndAttempt(data.id);
+
+          // Apply same one-time attempt rule to Commit2Query: lock if already submitted or attempted
+          const activeUserId = profile?.id || user?.id;
+          if (activeUserId) {
+            const localAttemptKey = `sql_attempted_${activeUserId}_${data.id}`;
+            if (localStorage.getItem(localAttemptKey) === 'true') {
+              setIsSqlLocked(true);
+            } else {
+              const { data: existingSub } = await supabase
+                .from('challenge_submissions')
+                .select('id')
+                .eq('user_id', activeUserId)
+                .eq('challenge_id', data.id)
+                .maybeSingle();
+
+              if (existingSub) {
+                setIsSqlLocked(true);
+                setShowSuccessBanner(true);
+              }
+            }
+          }
         }
       } catch (err) {
         console.error('Error loading challenge:', err);
@@ -552,6 +587,11 @@ const ChallengePlayground = () => {
       setLogs((prev) => [...prev, { type: 'error', text: `[Execution Exception] ${err.message || String(err)}` }]);
     } finally {
       setIsRunning(false);
+      setIsSqlLocked(true);
+      const activeUserId = profile?.id || user?.id;
+      if (activeUserId && challenge?.id) {
+        localStorage.setItem(`sql_attempted_${activeUserId}_${challenge.id}`, 'true');
+      }
     }
   };
 
@@ -641,6 +681,11 @@ const ChallengePlayground = () => {
       setLogs((prev) => [...prev, { type: 'error', text: `[Submission Exception] ${err.message || String(err)}` }]);
     } finally {
       setIsRunning(false);
+      setIsSqlLocked(true);
+      const activeUserId = profile?.id || user?.id;
+      if (activeUserId && challenge?.id) {
+        localStorage.setItem(`sql_attempted_${activeUserId}_${challenge.id}`, 'true');
+      }
     }
   };
 

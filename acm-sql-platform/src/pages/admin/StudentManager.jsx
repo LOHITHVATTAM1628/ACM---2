@@ -122,7 +122,7 @@ const StudentManager = () => {
         console.warn('Notice deleting quiz attempts:', quizErr.message);
       }
 
-      // 3. Clear challenge submissions if table exists
+      // 3. Clear challenge submissions (Commit2Query) if table exists
       try {
         await supabase
           .from('challenge_submissions')
@@ -131,6 +131,13 @@ const StudentManager = () => {
       } catch (subErr) {
         console.warn('Notice deleting challenge submissions:', subErr);
       }
+
+      // Clear any local Commit2Query attempt locks for this student
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith(`sql_attempted_${student.id}_`)) {
+          localStorage.removeItem(key);
+        }
+      });
 
       // 4. Update local state immediately
       setStudents((prev) =>

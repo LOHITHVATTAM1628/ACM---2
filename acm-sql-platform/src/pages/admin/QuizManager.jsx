@@ -240,6 +240,48 @@ const QuizManager = () => {
     }
   };
 
+  const handleResetStudentQuery = async () => {
+    if (!resetStudentId || !resetChallengeId) {
+      setResetNotice({ type: 'error', message: 'Please select both a student and a challenge day.' });
+      return;
+    }
+
+    setResetting(true);
+    setResetNotice(null);
+
+    try {
+      const { error: subErr } = await supabase
+        .from('challenge_submissions')
+        .delete()
+        .eq('user_id', resetStudentId)
+        .eq('challenge_id', resetChallengeId);
+
+      if (subErr) {
+        console.warn('Notice deleting challenge submission:', subErr.message);
+      }
+
+      localStorage.removeItem(`sql_attempted_${resetStudentId}_${resetChallengeId}`);
+
+      const studentProfile = studentsList.find(s => s.id === resetStudentId);
+      const studentName = studentProfile?.name || studentProfile?.email || 'Student';
+      const challengeObj = challenges.find(c => c.id === resetChallengeId);
+      const dayNum = challengeObj?.day_number || '?';
+
+      setResetNotice({
+        type: 'success',
+        message: `Commit2Query attempt reset for ${studentName} (Day ${dayNum}). They can now submit a new SQL query.`,
+      });
+    } catch (err) {
+      console.error('Error resetting Commit2Query attempt:', err);
+      setResetNotice({
+        type: 'error',
+        message: err.message || 'Failed to reset Commit2Query attempt.',
+      });
+    } finally {
+      setResetting(false);
+    }
+  };
+
   const handleOptionChange = (idx, value) => {
     const newOptions = [...formData.options];
     newOptions[idx] = value;
@@ -868,6 +910,25 @@ const QuizManager = () => {
                   </p>
                 </div>
               )}
+            </div>
+
+            {/* Commit2Query Attempt Reset */}
+            <div className="bg-[#f7f6fd] border border-purple-100 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h4 className="text-xs font-bold text-indigo-950">Reset Commit2Query (SQL) Attempt</h4>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Clears the student&apos;s SQL submission and lock for this day so they can write and submit a new query.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={resetting || !resetStudentId || !resetChallengeId}
+                onClick={handleResetStudentQuery}
+                className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm flex items-center justify-center space-x-2 transition disabled:opacity-50 shrink-0"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Query Attempt</span>
+              </button>
             </div>
 
           </div>
