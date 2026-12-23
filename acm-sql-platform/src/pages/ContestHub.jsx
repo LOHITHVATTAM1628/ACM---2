@@ -3,15 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useEvent } from '../context/EventContext';
-import { 
-  Flame, 
-  Trophy, 
-  Calendar, 
-  CheckCircle2, 
-  Lock, 
-  Play, 
-  Sparkles, 
-  Zap, 
+import {
+  Flame,
+  Trophy,
+  Calendar,
+  CheckCircle2,
+  Lock,
+  Play,
+  Zap,
   X,
   Code2,
   Database,
@@ -20,7 +19,7 @@ import {
   Unlock,
   Video,
   ExternalLink,
-  ShieldAlert
+  ShieldAlert,
 } from 'lucide-react';
 import ThankYouScreen from '../components/ThankYouScreen';
 
@@ -78,171 +77,161 @@ const ContestHub = () => {
 
   const getMotivationalQuote = (streak) => {
     if (isEventClosed) {
-      return '🛑 The 21-Day SQL Marathon is officially closed by the Chapter Leadership. Submissions are paused.';
+      return 'The 21-Day SQL Marathon is officially closed by the Chapter Leadership. Submissions are paused.';
     }
-    if (streak >= 21) return '🏆 Legend! You conquered the entire 21-Day SQL Marathon!';
-    if (streak >= 14) return '⚡ 2/3 Finished! Your query intuition is sharp as lightning!';
-    if (streak >= 7) return '🚀 One full week completed! You have built unbreakable momentum!';
-    if (streak >= 3) return '🔥 3-Day streak on fire! Solve today’s problem to keep the flame alive!';
-    return '💡 Consistency beats intensity. Solve unlocked daily challenges to ignite your chapter streak!';
+    if (streak >= 21) return 'You conquered the entire 21-Day SQL Marathon!';
+    if (streak >= 14) return 'Two-thirds finished! Keep your query streak going strong.';
+    if (streak >= 7) return 'One full week completed! You have built great momentum.';
+    if (streak >= 3) return '3-day streak active! Solve today’s problem to keep the flame alive.';
+    return 'Consistency beats intensity. Solve unlocked daily challenges to build your chapter streak.';
   };
 
-  const unlockedCount = challenges.filter(c => c.is_unlocked).length;
+  const unlockedCount = challenges.filter((c) => c.is_unlocked).length;
+  const totalDays = challenges.length || 21;
+  const solvedPercent = challenges.length > 0
+    ? Math.min(100, Math.round((currentStreak / challenges.length) * 100))
+    : 0;
 
   if (isEventClosed) {
     return <ThankYouScreen />;
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f6fd] text-indigo-950 py-8 px-4 sm:px-6 lg:px-8 animate-in fade-in duration-300">
-      <div className="max-w-7xl mx-auto space-y-8">
-        
-        {/* Top Banner */}
-        <div className="relative overflow-hidden rounded-3xl lavender-hero-bg border border-purple-100 p-6 sm:p-8 shadow-lavender">
-          {/* Ambient Glows */}
-          <div className="absolute top-0 right-1/4 w-72 h-72 bg-purple-100/70 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 right-0 w-80 h-80 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/85 border border-purple-200 text-purple-700 text-xs font-semibold shadow-sm">
-                <Calendar className="w-3.5 h-3.5 text-purple-600" />
+    <div className="flex-1 w-full bg-[#F8F7FF] text-[#19163B] py-6">
+      <div className="app-container space-y-6">
+        {/* Compact Header Card */}
+        <section className="mbu-enter saas-card p-5 sm:p-6">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="space-y-2.5 max-w-2xl">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F3FF] border border-[#DDD6FE] text-[#6D28D9] text-xs font-semibold">
+                <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>ACM Chapter 21-Day SQL Sprint</span>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-black text-indigo-950 tracking-tight">
+
+              <h1 className="font-display text-3xl sm:text-[36px] lg:text-[40px] font-bold text-[#19163B] tracking-tight leading-[1.15]">
                 Daily SQL Contest Hub
               </h1>
-              <p className="text-sm sm:text-base text-slate-600 font-normal leading-relaxed">
+
+              <p className="text-sm text-[#6B7280] leading-relaxed">
                 {getMotivationalQuote(currentStreak)}
               </p>
-              
-              {/* Progress Summary Bar */}
-              <div className="pt-2 space-y-1.5 max-w-md">
-                <div className="flex justify-between text-xs font-medium text-slate-500">
-                  <span>Sprint Progress ({unlockedCount} of {challenges.length || 21} Days Released)</span>
-                  <span className="text-purple-700 font-semibold">
-                    {challenges.length > 0 ? Math.round((currentStreak / challenges.length) * 100) : 0}% Solved
+
+              {/* Thin Progress Summary Bar */}
+              <div className="pt-1 space-y-1.5 max-w-md">
+                <div className="flex items-center justify-between text-xs font-medium text-[#6B7280]">
+                  <span>
+                    {unlockedCount} of {totalDays} days released
+                  </span>
+                  <span className="font-semibold text-[#6D28D9]">
+                    {solvedPercent}% solved
                   </span>
                 </div>
-                <div className="w-full h-2.5 bg-[#f7f6fd] rounded-full overflow-hidden border border-purple-100 p-0.5">
-                  <div 
-                    className="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-teal-400 rounded-full transition-all duration-500"
-                    style={{ width: `${challenges.length > 0 ? Math.min(100, (currentStreak / challenges.length) * 100) : 0}%` }}
+                <div
+                  className="w-full h-2 bg-[#EFEAFE] rounded-full overflow-hidden"
+                  role="progressbar"
+                  aria-valuenow={solvedPercent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label="Sprint progress"
+                >
+                  <div
+                    className="h-full bg-[#6D28D9] rounded-full mbu-progress-fill"
+                    style={{ width: `${solvedPercent}%` }}
                   />
                 </div>
               </div>
             </div>
 
-            {/* Streak & XP Metric Cards */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-4">
-              <div className="flex-1 sm:flex-initial flex items-center space-x-4 bg-[#f7f6fd] border border-amber-500/30 px-5 py-4 rounded-2xl shadow-xl backdrop-blur-md">
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                  <Flame className="w-8 h-8 text-amber-400 fill-amber-500/30 animate-bounce" />
+            {/* Compact Streak & XP Cards */}
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-3 shrink-0">
+              <div className="mbu-flame-wrap mbu-lift flex items-center gap-3 bg-[#FFFBEB] border border-[#FDE68A] px-4 py-3 rounded-xl min-w-[148px]">
+                <div className="w-9 h-9 rounded-lg bg-[#FEF3C7] flex items-center justify-center shrink-0">
+                  <Flame className="w-5 h-5 text-[#F59E0B] fill-[#F59E0B]/25 mbu-flame" aria-hidden="true" />
                 </div>
-                <div>
-                  <div className="text-[11px] text-slate-500 font-medium uppercase tracking-wider">Active Streak</div>
-                  <div className="text-2xl font-black text-amber-400 flex items-center">
-                    {currentStreak} Days
-                  </div>
-                  <div className="text-[11px] text-amber-300 font-semibold">
-                    {currentStreak > 0 ? 'Flame is alive 🔥' : 'Start Day 1! 🚀'}
-                  </div>
+                <div className="leading-tight">
+                  <div className="text-[11px] font-medium text-[#92400E]">Active Streak</div>
+                  <div className="text-lg font-bold text-[#19163B]">{currentStreak} days</div>
                 </div>
               </div>
 
-              <div className="flex-1 sm:flex-initial flex items-center space-x-4 bg-[#f7f6fd] border border-purple-200 px-5 py-4 rounded-2xl shadow-xl backdrop-blur-md">
-                <div className="p-3 rounded-xl bg-purple-100/70 border border-purple-200">
-                  <Trophy className="w-8 h-8 text-purple-600" />
+              <div className="mbu-lift flex items-center gap-3 bg-[#F5F3FF] border border-[#DDD6FE] px-4 py-3 rounded-xl min-w-[148px]">
+                <div className="w-9 h-9 rounded-lg bg-[#EDE9FE] flex items-center justify-center shrink-0">
+                  <Trophy className="w-5 h-5 text-[#6D28D9]" aria-hidden="true" />
                 </div>
-                <div>
-                  <div className="text-[11px] text-slate-500 font-medium uppercase tracking-wider">Contest XP</div>
-                  <div className="text-2xl font-black text-purple-700">{totalPoints} pts</div>
-                  <div className="text-[11px] text-teal-400 font-semibold">Chapter Standing</div>
+                <div className="leading-tight">
+                  <div className="text-[11px] font-medium text-[#6D28D9]">Contest XP</div>
+                  <div className="text-lg font-bold text-[#19163B]">{totalPoints} pts</div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Event Concluded Alert Notification */}
+        {/* Event Concluded Notice */}
         {isEventClosed && (
-          <div className="bg-gradient-to-r from-rose-950/80 via-slate-900 to-rose-950/80 border border-rose-500/40 p-6 rounded-3xl shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in duration-300">
-            <div className="flex items-center space-x-4">
-              <div className="p-3 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30 shrink-0">
-                <ShieldAlert className="w-6 h-6 animate-pulse" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-sm font-extrabold text-indigo-950 flex items-center space-x-2">
-                  <span>21-Day Sprint Submissions Closed</span>
-                  <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-black uppercase tracking-wider border border-rose-500/30">
-                    Kill Switch Active
-                  </span>
-                </h3>
-                <p className="text-xs text-slate-600">
-                  The chapter administrators have locked the 21-day contest. No new challenge submissions or XP will be recorded until the event is re-opened.
-                </p>
-              </div>
+          <div className="rounded-2xl bg-rose-50 border border-rose-200 p-5 flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-5 h-5" />
+            </div>
+            <div className="space-y-0.5">
+              <h2 className="text-sm font-bold text-[#19163B]">21-Day Sprint Submissions Closed</h2>
+              <p className="text-xs text-[#6B7280]">
+                The chapter administrators have locked the 21-day contest. No new submissions or XP will be recorded until re-opened.
+              </p>
             </div>
           </div>
         )}
 
-        {/* Loading Spinner */}
+        {/* Loading State */}
         {loading ? (
-          <div className="py-24 flex flex-col items-center justify-center space-y-4">
-            <div className="relative flex items-center justify-center">
-              <div className="w-14 h-14 rounded-full border-4 border-indigo-500/20 border-t-indigo-400 animate-spin" />
-              <Loader2 className="w-6 h-6 text-indigo-400 absolute animate-pulse" />
-            </div>
-            <p className="text-xs sm:text-sm font-semibold text-slate-500 animate-pulse">
+          <div className="saas-card py-20 flex flex-col items-center justify-center gap-3">
+            <Loader2 className="w-8 h-8 text-[#6D28D9] animate-spin motion-reduce:animate-none" />
+            <p className="text-sm font-medium text-[#6B7280]">
               Loading 21-Day challenges from Supabase...
             </p>
           </div>
         ) : error && challenges.length === 0 ? (
-          <div className="p-12 text-center bg-rose-950/20 border border-rose-500/30 rounded-3xl space-y-3 max-w-lg mx-auto">
-            <AlertCircle className="w-10 h-10 text-rose-400 mx-auto" />
-            <h3 className="text-base font-bold text-indigo-950">Failed to load challenges</h3>
-            <p className="text-xs text-rose-300 leading-relaxed">{error}</p>
+          <div className="saas-card p-10 text-center space-y-3 max-w-lg mx-auto border-rose-200">
+            <AlertCircle className="w-9 h-9 text-rose-500 mx-auto" />
+            <h2 className="text-base font-bold text-[#19163B]">Failed to load challenges</h2>
+            <p className="text-xs text-rose-600 leading-relaxed">{error}</p>
           </div>
         ) : challenges.length === 0 ? (
-          /* Empty State */
-          <div className="p-16 text-center bg-white/90 border border-dashed border-purple-100 rounded-3xl space-y-4 max-w-xl mx-auto">
-            <div className="w-16 h-16 rounded-2xl bg-purple-100/70 border border-cyan-500/20 flex items-center justify-center mx-auto text-purple-600">
-              <Database className="w-8 h-8" />
+          <div className="saas-card p-14 text-center space-y-3 max-w-xl mx-auto border-dashed border-[#DDD6FE]">
+            <div className="w-12 h-12 rounded-xl bg-[#F5F3FF] flex items-center justify-center mx-auto text-[#6D28D9]">
+              <Database className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-indigo-950">Challenges in Progress</h3>
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+            <h2 className="text-base font-bold text-[#19163B]">Challenges in Progress</h2>
+            <p className="text-sm text-[#6B7280] leading-relaxed">
               Daily challenges are being prepared by the chapter lead. Check back shortly!
             </p>
           </div>
         ) : (
-          <>
-            {/* 21-Day Grid Header */}
+          <section className="space-y-4">
+            {/* Grid Header + Status Legend */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center space-x-2">
-                <Sparkles className="w-5 h-5 text-purple-600" />
-                <h2 className="text-xl font-bold text-indigo-950">
-                  Sprint Timeline ({unlockedCount} of {challenges.length} Unlocked)
-                </h2>
-              </div>
-              <div className="flex items-center space-x-4 text-xs font-medium">
-                <span className="flex items-center space-x-1.5 text-emerald-400">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+              <h2 className="font-display text-xl font-bold text-[#19163B]">
+                Sprint Timeline ({unlockedCount} of {challenges.length} unlocked)
+              </h2>
+              <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-[#6B7280]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" aria-hidden="true" />
                   <span>Completed</span>
                 </span>
-                <span className="flex items-center space-x-1.5 text-purple-600">
-                  <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
-                  <span>Unlocked / Active</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#6D28D9]" aria-hidden="true" />
+                  <span>Active</span>
                 </span>
-                <span className="flex items-center space-x-1.5 text-slate-500">
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-700" />
-                  <span>Locked by Admin</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#D1D5DB]" aria-hidden="true" />
+                  <span>Locked</span>
                 </span>
               </div>
             </div>
 
-            {/* 21-Day Responsive Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {challenges.map((item) => {
+            {/* Clean Equal-Height Responsive Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 auto-rows-fr">
+              {challenges.map((item, idx) => {
                 const status = getStatus(item);
                 const isCompleted = status === 'completed';
                 const isActive = status === 'active';
@@ -251,77 +240,80 @@ const ContestHub = () => {
                 return (
                   <div
                     key={item.id || item.day_number}
+                    style={{ animationDelay: `${Math.min(idx, 12) * 0.03}s` }}
                     onClick={() => !isLocked && setSelectedChallenge(item)}
-                    className={`group relative rounded-3xl p-5 transition-all duration-300 flex flex-col justify-between ${
+                    className={`mbu-card-enter h-full rounded-2xl p-5 flex flex-col justify-between ${
                       isLocked
-                        ? 'bg-[#f7f6fd] border border-purple-100 opacity-60 cursor-not-allowed select-none'
+                        ? 'bg-[#F3F4F6] border border-[#E5E7EB] cursor-not-allowed select-none'
                         : isActive
-                        ? 'bg-white/90 border-2 border-cyan-400/80 hover:border-cyan-300 ring-2 ring-cyan-500/20 shadow-xl shadow-cyan-500/15 cursor-pointer transform hover:-translate-y-1'
-                        : 'bg-white/90 border border-emerald-500/40 hover:border-emerald-400 shadow-lg shadow-emerald-500/5 cursor-pointer transform hover:-translate-y-1'
+                        ? 'mbu-lift bg-white border border-[#6D28D9]/50 hover:border-[#6D28D9] cursor-pointer'
+                        : 'mbu-lift bg-white border border-[#A7F3D0] hover:border-[#10B981] cursor-pointer'
                     }`}
                   >
-                    <div>
-                      {/* Top Bar on Card */}
-                      <div className="flex items-center justify-between mb-3.5">
-                        <div className="flex items-center space-x-2">
+                    <div className="space-y-3">
+                      {/* Card Top Meta */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
                           <span
-                            className={`text-xs font-black px-2.5 py-1 rounded-xl uppercase tracking-wider ${
+                            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-md uppercase tracking-wide ${
                               isLocked
-                                ? 'bg-purple-50/80 text-slate-500 border border-purple-200'
+                                ? 'bg-[#E5E7EB] text-[#6B7280]'
                                 : isActive
-                                ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/30 font-black'
-                                : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold'
+                                ? 'bg-[#6D28D9] text-white'
+                                : 'bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]'
                             }`}
                           >
                             Day {String(item.day_number).padStart(2, '0')}
                           </span>
-
-                          {item.is_unlocked && (
-                            <span className="flex items-center space-x-1 px-2 py-0.5 rounded-lg bg-cyan-400/15 text-purple-700 text-[10px] font-bold uppercase tracking-wider border border-cyan-400/30">
-                              <Unlock className="w-2.5 h-2.5" />
-                              <span>Unlocked</span>
+                          {!isLocked && item.is_unlocked && isActive && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6D28D9]">
+                              <Unlock className="w-3 h-3" aria-hidden="true" />
+                              <span>Open</span>
                             </span>
                           )}
                         </div>
 
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-lg ${
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
                             isLocked
-                              ? 'bg-purple-50/80 text-slate-500'
+                              ? 'bg-[#E5E7EB] text-[#6B7280]'
                               : item.difficulty === 'Easy'
-                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                              ? 'bg-[#ECFDF5] text-[#059669]'
                               : item.difficulty === 'Medium'
-                              ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                              : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                              ? 'bg-[#FFFBEB] text-[#B45309]'
+                              : 'bg-rose-50 text-rose-600'
                           }`}
                         >
                           {item.difficulty || 'Easy'}
                         </span>
                       </div>
 
-                      {/* Challenge Title & Info */}
-                      <h3 className={`text-base font-bold mb-2 line-clamp-2 leading-snug ${
-                        isLocked ? 'text-slate-500' : isActive ? 'text-indigo-950' : 'text-indigo-950'
-                      }`}>
-                        {item.title}
-                      </h3>
+                      {/* Title & Description */}
+                      <div className="space-y-1.5">
+                        <h3
+                          className={`text-[15px] font-semibold leading-snug line-clamp-2 ${
+                            isLocked ? 'text-[#6B7280]' : 'text-[#19163B]'
+                          }`}
+                        >
+                          {item.title}
+                        </h3>
+                        <p className="text-[13px] text-[#6B7280] line-clamp-2 leading-relaxed">
+                          {item.description}
+                        </p>
+                      </div>
 
-                      <p className="text-xs text-slate-500 line-clamp-2 mb-4 leading-relaxed">
-                        {item.description}
-                      </p>
-
-                      {/* Feature badges if unlocked */}
+                      {/* Feature Badges */}
                       {!isLocked && (item.video_url || item.leetcode_url) && (
-                        <div className="flex items-center gap-1.5 mb-4 flex-wrap">
+                        <div className="flex items-center gap-1.5 flex-wrap">
                           {item.video_url && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30 flex items-center space-x-1">
-                              <Video className="w-3 h-3" />
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-100">
+                              <Video className="w-3 h-3" aria-hidden="true" />
                               <span>Video</span>
                             </span>
                           )}
                           {item.leetcode_url && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center space-x-1">
-                              <ExternalLink className="w-3 h-3" />
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
+                              <ExternalLink className="w-3 h-3" aria-hidden="true" />
                               <span>LeetCode</span>
                             </span>
                           )}
@@ -329,49 +321,55 @@ const ContestHub = () => {
                       )}
                     </div>
 
-                    {/* Footer State & Action CTA */}
-                    <div className="pt-3.5 border-t border-purple-100 flex items-center justify-between">
+                    {/* Footer Action Row (consistent height) */}
+                    <div
+                      className={`pt-4 mt-4 border-t flex items-center justify-between gap-2 ${
+                        isLocked ? 'border-[#E5E7EB]' : 'border-[#F3F0FC]'
+                      }`}
+                    >
                       {isLocked ? (
                         <>
-                          <div className="flex items-center space-x-1.5 text-slate-500 text-xs font-semibold">
-                            <Lock className="w-4 h-4 text-slate-500" />
-                            <span>Locked by Admin</span>
-                          </div>
-                          <span className="text-[11px] text-slate-600 font-mono">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280]">
+                            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Locked</span>
+                          </span>
+                          <span className="text-xs font-semibold text-[#9CA3AF]">
                             +{item.points} XP
                           </span>
                         </>
                       ) : isCompleted ? (
                         <>
-                          <div className="flex items-center space-x-1.5 text-emerald-400 text-xs font-semibold">
-                            <CheckCircle2 className="w-4 h-4" />
-                            <span>+{item.points} XP Solved</span>
-                          </div>
-                          <button 
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669]">
+                            <CheckCircle2 className="w-4 h-4 text-[#10B981]" aria-hidden="true" />
+                            <span>+{item.points} XP</span>
+                          </span>
+                          <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               navigate(`/student/contest/day/${item.day_number}`);
                             }}
-                            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/30 transition"
+                            className="mbu-btn-press inline-flex items-center justify-center h-9 px-3.5 rounded-lg text-[13px] font-semibold bg-[#ECFDF5] text-[#059669] hover:bg-[#D1FAE5] border border-[#A7F3D0]"
                           >
                             Review
                           </button>
                         </>
                       ) : (
                         <>
-                          <div className="flex items-center space-x-1.5 text-purple-700 text-xs font-bold">
-                            <Zap className="w-4 h-4 text-purple-600 fill-cyan-400 animate-pulse" />
+                          <span className="inline-flex items-center gap-1 text-[13px] font-bold text-[#6D28D9]">
+                            <Zap className="w-3.5 h-3.5 text-[#6D28D9]" aria-hidden="true" />
                             <span>+{item.points} XP</span>
-                          </div>
-                          <button 
+                          </span>
+                          <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               navigate(`/student/contest/day/${item.day_number}`);
                             }}
-                            className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-teal-300 hover:from-cyan-300 hover:to-teal-200 shadow-md shadow-cyan-400/30 flex items-center space-x-1.5 transition transform group-hover:scale-105"
+                            className="mbu-btn-press inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg text-[13px] font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6]"
                           >
-                            <Play className="w-3.5 h-3.5 fill-slate-950" />
-                            <span>Solve Challenge</span>
+                            <Play className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
+                            <span>Solve</span>
                           </button>
                         </>
                       )}
@@ -380,55 +378,71 @@ const ContestHub = () => {
                 );
               })}
             </div>
-          </>
+          </section>
         )}
 
-        {/* Modal / Quick View Slide-over (Only for unlocked challenges) */}
+        {/* Quick View Modal (Only for unlocked challenges) */}
         {selectedChallenge && selectedChallenge.is_unlocked && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#f7f6fd] backdrop-blur-md animate-in fade-in duration-200">
-            <div className="bg-white/90 border border-purple-200 rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-6 relative animate-in zoom-in-95 duration-150">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="contest-modal-title"
+            onClick={() => setSelectedChallenge(null)}
+            className="mbu-fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#19163B]/40 backdrop-blur-sm"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="mbu-modal-in bg-white border border-[#E9E5FA] rounded-2xl max-w-xl w-full p-6 shadow-[0_24px_56px_-16px_rgba(23,21,59,0.28)] space-y-5 relative"
+            >
               <button
+                type="button"
                 onClick={() => setSelectedChallenge(null)}
-                className="absolute top-5 right-5 p-2 rounded-xl bg-purple-50/80 text-slate-500 hover:text-indigo-950 hover:bg-slate-700 transition"
+                aria-label="Close modal"
+                className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-[#F8F7FF] text-[#6B7280] hover:text-[#19163B] hover:bg-[#EFEAFE] flex items-center justify-center transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
 
-              <div className="space-y-2">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              <div className="space-y-2.5 pr-10">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-md bg-[#6D28D9] text-white">
                     Day {selectedChallenge.day_number}
                   </span>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-purple-100/70 text-purple-700 border border-purple-200">
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE]">
                     +{selectedChallenge.points} XP
                   </span>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-purple-50/80 text-slate-600">
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[#F3F4F6] text-[#4B5563]">
                     {selectedChallenge.difficulty || 'Easy'}
                   </span>
                 </div>
-                <h3 className="text-xl font-bold text-indigo-950">
+                <h3
+                  id="contest-modal-title"
+                  className="font-display text-xl font-bold text-[#19163B]"
+                >
                   {selectedChallenge.title}
                 </h3>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#f7f6fd] border border-purple-100 text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+              <div className="p-4 rounded-xl bg-[#F8F7FF] border border-[#E9E5FA] text-sm text-[#4B5563] leading-relaxed whitespace-pre-line">
                 {selectedChallenge.description}
               </div>
 
-              <div className="flex items-center justify-end space-x-3 pt-4 border-t border-purple-100">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#F3F0FC]">
                 <button
+                  type="button"
                   onClick={() => setSelectedChallenge(null)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-950 bg-purple-50/80 hover:bg-slate-700 transition"
+                  className="mbu-btn-press h-10 px-4 rounded-lg text-xs font-semibold text-[#6B7280] hover:text-[#19163B] bg-[#F3F4F6] hover:bg-[#E5E7EB]"
                 >
                   Close
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     const dayNum = parseInt(selectedChallenge.day_number, 10) || 1;
                     setSelectedChallenge(null);
                     navigate(`/student/contest/day/${dayNum}`);
                   }}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-indigo-950 bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 shadow-lg shadow-indigo-600/30 flex items-center space-x-2 transition"
+                  className="mbu-btn-press h-10 px-5 rounded-lg text-xs font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] inline-flex items-center gap-2"
                 >
                   <Code2 className="w-4 h-4" />
                   <span>Launch Learning Loop</span>
