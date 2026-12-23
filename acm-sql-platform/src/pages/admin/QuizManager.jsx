@@ -139,17 +139,17 @@ const QuizManager = () => {
       setCheckingAttempt(true);
       setResetNotice(null);
       try {
-        const { data, error } = await supabase
+        const { data: rows, error } = await supabase
           .from('quiz_attempts')
           .select('*')
           .eq('user_id', resetStudentId)
           .eq('challenge_id', resetChallengeId)
-          .maybeSingle();
+          .limit(1);
 
         if (error) {
           console.warn('Attempt check notice:', error.message);
         }
-        setFoundAttempt(data || null);
+        setFoundAttempt(Array.isArray(rows) && rows.length > 0 ? rows[0] : null);
       } catch (err) {
         console.warn('Error checking quiz attempt:', err);
         setFoundAttempt(null);
@@ -172,22 +172,25 @@ const QuizManager = () => {
     setResetNotice(null);
 
     try {
-      // 1. Fetch exact attempt from Supabase
-      const { data: attempt, error: attemptErr } = await supabase
+      // 1. Fetch all matching attempts from Supabase (handles any duplicate rows safely)
+      const { data: attempts, error: attemptErr } = await supabase
         .from('quiz_attempts')
         .select('*')
         .eq('user_id', resetStudentId)
-        .eq('challenge_id', resetChallengeId)
-        .maybeSingle();
+        .eq('challenge_id', resetChallengeId);
 
       if (attemptErr) throw attemptErr;
 
+      const attemptRows = Array.isArray(attempts) ? attempts : [];
       const studentProfile = studentsList.find(s => s.id === resetStudentId);
       const studentName = studentProfile?.name || studentProfile?.email || 'Student';
       const challengeObj = challenges.find(c => c.id === resetChallengeId);
       const dayNum = challengeObj?.day_number || '?';
 
-      const pointsToDeduct = attempt ? (attempt.points_earned ?? (attempt.score * 20)) : 0;
+      const pointsToDeduct = attemptRows.reduce(
+        (sum, row) => sum + (row.score_xp ?? row.points_earned ?? ((row.score ?? 0) * 20)),
+        0
+      );
 
       // 2. Adjust student's total_points in profiles table to prevent point inflation
       if (pointsToDeduct > 0) {
@@ -213,8 +216,8 @@ const QuizManager = () => {
         setStudentsList(prev => prev.map(s => s.id === resetStudentId ? { ...s, total_points: newTotalPoints } : s));
       }
 
-      // 3. Delete row from quiz_attempts
-      if (attempt) {
+      // 3. Delete all matching rows from quiz_attempts
+      if (attemptRows.length > 0) {
         const { error: delErr } = await supabase
           .from('quiz_attempts')
           .delete()
@@ -223,6 +226,11 @@ const QuizManager = () => {
 
         if (delErr) throw delErr;
       }
+
+      // Clear any local backup so student can immediately retake
+      try {
+        localStorage.removeItem(`quiz_attempt_${resetStudentId}_${resetChallengeId}`);
+      } catch {}
 
       setFoundAttempt(null);
       setResetNotice({
