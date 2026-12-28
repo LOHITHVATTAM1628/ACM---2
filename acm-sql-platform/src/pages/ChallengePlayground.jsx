@@ -55,6 +55,7 @@ const ChallengePlayground = () => {
   const [showFullscreenWarning, setShowFullscreenWarning] = useState(false);
   const [showSubmitExamModal, setShowSubmitExamModal] = useState(false);
   const examSubmittedRef = useRef(false);
+  const autoSubmitTriggeredRef = useRef(false);
 
   // Anti-Cheat: Internal clipboard tracker for on-page text copying
   const internalClipboard = useRef("");
@@ -302,29 +303,74 @@ const ChallengePlayground = () => {
     };
   }, [loading, error, challenge, isEventClosed]);
 
+  // Tab-switch detection: auto-submit test if student switches browser tabs or leaves window
+  useEffect(() => {
+    if (loading || error || !challenge || isEventClosed || examSubmittedRef.current) {
+      return;
+    }
+
+    const triggerAutoSubmit = async () => {
+      if (examSubmittedRef.current || autoSubmitTriggeredRef.current) return;
+      autoSubmitTriggeredRef.current = true;
+
+      if (learningTab === 'quiz' && isQuizActive && !quizSubmitted) {
+        await finalizeQuiz(quizAnswers);
+      } else if (learningTab === 'workspace' && !isSqlLocked && code?.trim()) {
+        await handleSubmitSolution();
+      }
+
+      await handleConfirmSubmitExam();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        triggerAutoSubmit();
+      }
+    };
+
+    const handleWindowBlur = () => {
+      // Ignore blur caused by clicking inside the YouTube lesson iframe
+      if (document.activeElement && document.activeElement.tagName === 'IFRAME') {
+        return;
+      }
+      triggerAutoSubmit();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('blur', handleWindowBlur);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleWindowBlur);
+    };
+  }, [loading, error, challenge, isEventClosed, learningTab, isQuizActive, quizSubmitted, quizAnswers, isSqlLocked, code]);
+
   // Copy/cut/paste restrictions during active Quiz or Commit2Query
   useEffect(() => {
     const isQuizExamActive = learningTab === 'quiz' && isQuizActive && !quizSubmitted;
-    const isSqlExamActive = learningTab === 'workspace' && !isSqlLocked;
+    const isSqlExamActive = learningTab === 'workspace';
 
     if (!isQuizExamActive && !isSqlExamActive) return;
 
     const blockEvent = (e) => {
       e.preventDefault();
+      e.stopPropagation();
     };
 
-    document.addEventListener('contextmenu', blockEvent);
-    document.addEventListener('copy', blockEvent);
-    document.addEventListener('cut', blockEvent);
-    document.addEventListener('paste', blockEvent);
+    document.addEventListener('contextmenu', blockEvent, true);
+    document.addEventListener('copy', blockEvent, true);
+    document.addEventListener('cut', blockEvent, true);
+    document.addEventListener('paste', blockEvent, true);
+    document.addEventListener('drop', blockEvent, true);
 
     return () => {
-      document.removeEventListener('contextmenu', blockEvent);
-      document.removeEventListener('copy', blockEvent);
-      document.removeEventListener('cut', blockEvent);
-      document.removeEventListener('paste', blockEvent);
+      document.removeEventListener('contextmenu', blockEvent, true);
+      document.removeEventListener('copy', blockEvent, true);
+      document.removeEventListener('cut', blockEvent, true);
+      document.removeEventListener('paste', blockEvent, true);
+      document.removeEventListener('drop', blockEvent, true);
     };
-  }, [learningTab, isQuizActive, quizSubmitted, isSqlLocked]);
+  }, [learningTab, isQuizActive, quizSubmitted]);
 
   // Ensure Commit2Query lock is always synced once user/profile and challenge are loaded
   useEffect(() => {
@@ -882,14 +928,22 @@ const ChallengePlayground = () => {
     setShowSuccessBanner(false);
   };
 
-  // Anti-Cheat: Intercept and restrict external paste events
-  const handlePaste = (e) => {
-    const pastedText = e.clipboardData?.getData('Text') || '';
-    // Allow if they are pasting what they just copied from the page
-    if (pastedText && pastedText !== internalClipboard.current) {
+  // Anti-Cheat: Strictly block all copy, cut, paste, and drag-drop in Commit2Query
+  const handleBlockClipboard = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleEditorKeyDown = (e) => {
+    const isMod = e.ctrlKey || e.metaKey;
+    const key = e.key?.toLowerCase();
+    if (
+      (isMod && (key === 'c' || key === 'v' || key === 'x')) ||
+      (e.shiftKey && e.key === 'Insert') ||
+      (isMod && e.key === 'Insert')
+    ) {
       e.preventDefault();
       e.stopPropagation();
-      alert("⚠️ Anti-Cheat: You cannot paste code from external sources. Please type your query or copy from the problem description.");
     }
   };
 
@@ -1733,9 +1787,14 @@ const ChallengePlayground = () => {
               </div>
             </div>
 
-            {/* Interactive CodeMirror Editor with Anti-Cheat Paste Interceptor & Lock */}
+            {/* Interactive CodeMirror Editor with Strict Copy/Paste Disabled & Lock */}
             <div 
-              onPasteCapture={handlePaste}
+              onPasteCapture={handleBlockClipboard}
+              onCopyCapture={handleBlockClipboard}
+              onCutCapture={handleBlockClipboard}
+              onDropCapture={handleBlockClipboard}
+              onContextMenu={handleBlockClipboard}
+              onKeyDownCapture={handleEditorKeyDown}
               className="flex-1 min-h-[260px] bg-[#282c34] overflow-y-auto relative"
             >
               {isSqlLocked && (
