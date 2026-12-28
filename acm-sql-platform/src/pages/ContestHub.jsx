@@ -522,6 +522,9 @@ const ContestHub = () => {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
+                              if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                                document.documentElement.requestFullscreen().catch(() => {});
+                              }
                               navigate(`/student/contest/day/${item.day_number}`);
                             }}
                             className="mbu-btn-press group inline-flex items-center justify-center gap-1 h-8 px-3.5 rounded-full text-xs font-bold bg-[#059669] hover:bg-[#047857] text-white shadow-[0_4px_12px_-4px_rgba(5,150,105,0.45)] shrink-0"
@@ -540,6 +543,9 @@ const ContestHub = () => {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
+                              if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                                document.documentElement.requestFullscreen().catch(() => {});
+                              }
                               navigate(`/student/contest/day/${item.day_number}`);
                             }}
                             className="mbu-btn-press group inline-flex items-center justify-center gap-1 h-8 px-4 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:from-[#6D28D9] hover:to-[#5B21B6] shadow-[0_6px_16px_-6px_rgba(109,40,217,0.5)] shrink-0"
@@ -627,6 +633,9 @@ const ContestHub = () => {
                   onClick={() => {
                     const dayNum = parseInt(selectedChallenge.day_number, 10) || 1;
                     setSelectedChallenge(null);
+                    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                      document.documentElement.requestFullscreen().catch(() => {});
+                    }
                     navigate(`/student/contest/day/${dayNum}`);
                   }}
                   className="mbu-btn-press h-10 px-5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:from-[#6D28D9] hover:to-[#5B21B6] shadow-[0_6px_16px_-6px_rgba(109,40,217,0.5)] inline-flex items-center gap-2"

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import CodeMirror from '@uiw/react-codemirror';
 import { sql } from '@codemirror/lang-sql';
 import { oneDark } from '@codemirror/theme-one-dark';
@@ -47,8 +47,14 @@ function getYouTubeEmbedUrl(url) {
 
 const ChallengePlayground = () => {
   const { dayNumber } = useParams();
+  const navigate = useNavigate();
   const { user, profile, refreshProfile } = useAuth();
   const { isEventClosed } = useEvent();
+
+  // Exam fullscreen & navigation lock state
+  const [showFullscreenWarning, setShowFullscreenWarning] = useState(false);
+  const [showSubmitExamModal, setShowSubmitExamModal] = useState(false);
+  const examSubmittedRef = useRef(false);
 
   // Anti-Cheat: Internal clipboard tracker for on-page text copying
   const internalClipboard = useRef("");
@@ -88,19 +94,31 @@ const ChallengePlayground = () => {
   const [sqlTimeLeft, setSqlTimeLeft] = useState(300);
   const [isSqlLocked, setIsSqlLocked] = useState(false);
 
-  // Attempt fullscreen on mount
+  // Attempt fullscreen when exam is active; exit fullscreen if challenge fails to load or event is closed
   useEffect(() => {
+    if (loading) return;
+
+    if (error || !challenge || isEventClosed) {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      setShowFullscreenWarning(false);
+      return;
+    }
+
+    if (examSubmittedRef.current) return;
+
     const enterFullscreen = async () => {
       try {
         if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
           await document.documentElement.requestFullscreen();
         }
       } catch {
-        // Browsers may block auto-fullscreen without a direct user gesture
+        setShowFullscreenWarning(true);
       }
     };
     enterFullscreen();
-  }, []);
+  }, [loading, error, challenge, isEventClosed]);
 
   // Pre-load sql.js WASM
   useEffect(() => {
@@ -255,7 +273,36 @@ const ChallengePlayground = () => {
     }
   }, [learningTab, challenge?.id, user?.id, profile?.id]);
 
-  // Strict Exam Proctoring Restrictions during active Quiz or Commit2Query
+  // Exam Lock: block browser Back and warn on fullscreen exit until Submit Exam is confirmed
+  useEffect(() => {
+    if (loading || error || !challenge || isEventClosed || examSubmittedRef.current) {
+      return;
+    }
+
+    window.history.pushState(null, '', window.location.href);
+
+    const handlePopState = () => {
+      if (!examSubmittedRef.current) {
+        window.history.pushState(null, '', window.location.href);
+      }
+    };
+
+    const handleFullscreenChange = () => {
+      if (!examSubmittedRef.current && !document.fullscreenElement) {
+        setShowFullscreenWarning(true);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, [loading, error, challenge, isEventClosed]);
+
+  // Copy/cut/paste restrictions during active Quiz or Commit2Query
   useEffect(() => {
     const isQuizExamActive = learningTab === 'quiz' && isQuizActive && !quizSubmitted;
     const isSqlExamActive = learningTab === 'workspace' && !isSqlLocked;
@@ -266,49 +313,18 @@ const ChallengePlayground = () => {
       e.preventDefault();
     };
 
-    const handleViolation = () => {
-      if (isQuizExamActive && !quizSubmitted) {
-        finalizeQuiz(quizAnswers);
-      } else if (isSqlExamActive && !isSqlLocked) {
-        handleSubmitSolution();
-      }
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        handleViolation();
-      }
-    };
-
-    const handleFullscreenChange = () => {
-      if (!document.fullscreenElement) {
-        handleViolation();
-      }
-    };
-
-    // Request fullscreen when entering active Quiz or Commit2Query
-    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-      document.documentElement.requestFullscreen().catch(() => {});
-    }
-
     document.addEventListener('contextmenu', blockEvent);
     document.addEventListener('copy', blockEvent);
     document.addEventListener('cut', blockEvent);
     document.addEventListener('paste', blockEvent);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    window.addEventListener('blur', handleViolation);
 
     return () => {
       document.removeEventListener('contextmenu', blockEvent);
       document.removeEventListener('copy', blockEvent);
       document.removeEventListener('cut', blockEvent);
       document.removeEventListener('paste', blockEvent);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-      window.removeEventListener('blur', handleViolation);
     };
-  }, [learningTab, isQuizActive, quizSubmitted, isSqlLocked, quizAnswers]);
+  }, [learningTab, isQuizActive, quizSubmitted, isSqlLocked]);
 
   // Ensure Commit2Query lock is always synced once user/profile and challenge are loaded
   useEffect(() => {
@@ -877,15 +893,49 @@ const ChallengePlayground = () => {
     }
   };
 
-  // If kill switch is active, immediately lock challenge playground and show Thank You screen
+  const handleReturnToFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+      setShowFullscreenWarning(false);
+    } catch {
+      // Keep warning open if fullscreen request fails
+    }
+  };
+
+  const handleConfirmSubmitExam = async () => {
+    examSubmittedRef.current = true;
+    setShowSubmitExamModal(false);
+    setShowFullscreenWarning(false);
+    if (document.fullscreenElement && document.exitFullscreen) {
+      await document.exitFullscreen().catch(() => {});
+    }
+    navigate('/student/contest', { replace: true });
+  };
+
+  // If kill switch is active, immediately lock challenge playground and show Thank You screen with return option
   if (isEventClosed) {
-    return <ThankYouScreen />;
+    return (
+      <div className="relative min-h-screen bg-slate-950">
+        <div className="absolute top-4 left-4 z-50">
+          <Link
+            to="/student/contest"
+            className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold shadow-lg transition"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Return to Contest</span>
+          </Link>
+        </div>
+        <ThankYouScreen />
+      </div>
+    );
   }
 
   // Loading State
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-[#f7f6fd] flex flex-col items-center justify-center space-y-4 text-slate-600">
+      <div className="min-h-screen bg-[#f7f6fd] flex flex-col items-center justify-center space-y-4 text-slate-600">
         <div className="relative flex items-center justify-center">
           <div className="w-16 h-16 rounded-full border-4 border-indigo-500/20 border-t-cyan-400 animate-spin" />
           <Loader2 className="w-6 h-6 text-purple-600 absolute animate-pulse" />
@@ -900,7 +950,7 @@ const ChallengePlayground = () => {
   // Not Found / Error State
   if (error || !challenge) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-[#f7f6fd] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#f7f6fd] flex items-center justify-center p-6">
         <div className="bg-white/90 border border-purple-100 rounded-3xl p-8 max-w-md w-full text-center space-y-5 shadow-2xl">
           <div className="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mx-auto text-rose-400">
             <AlertCircle className="w-7 h-7" />
@@ -928,7 +978,7 @@ const ChallengePlayground = () => {
   return (
     <div 
       onCopy={() => { internalClipboard.current = window.getSelection()?.toString() || ''; }}
-      className="min-h-[calc(100vh-4rem)] bg-[#f7f6fd] text-indigo-950 flex flex-col"
+      className="min-h-screen bg-[#f7f6fd] text-indigo-950 flex flex-col"
     >
       
       {/* Top Header Bar & Learning Loop Tab Switcher */}
@@ -936,13 +986,6 @@ const ChallengePlayground = () => {
         
         {/* Left: Day info & Title */}
         <div className="flex items-center space-x-3">
-          <Link
-            to="/student/contest"
-            className="p-1.5 rounded-lg bg-purple-50/80 hover:bg-slate-700 text-slate-500 hover:text-indigo-950 transition shrink-0"
-            title="Back to Contest Hub"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
           <div className="flex items-center space-x-2 min-w-0">
             <span className="text-xs font-black px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
               DAY {String(challenge.day_number).padStart(2, '0')}
@@ -1434,13 +1477,14 @@ const ChallengePlayground = () => {
                 </p>
               </div>
             </div>
-            <Link
-              to="/student/contest"
+            <button
+              type="button"
+              onClick={() => setShowSubmitExamModal(true)}
               className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md transition flex items-center space-x-1"
             >
-              <span>Contest Hub</span>
+              <span>Submit Exam</span>
               <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
+            </button>
           </div>
         )}
 
@@ -1677,6 +1721,15 @@ const ChallengePlayground = () => {
                       : 'Submit Solution'}
                   </span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowSubmitExamModal(true)}
+                  className="px-4 py-1.5 rounded-lg text-xs font-bold shadow-lg flex items-center space-x-1.5 transition bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Submit Exam</span>
+                </button>
               </div>
             </div>
 
@@ -1874,6 +1927,60 @@ const ChallengePlayground = () => {
         </div>
 
       </div>
+
+      {/* Fullscreen Exit Warning Popup */}
+      {showFullscreenWarning && (
+        <div className="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-rose-200 rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-5">
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mx-auto text-rose-500">
+              <ShieldAlert className="w-6 h-6" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-lg font-black text-indigo-950">Fullscreen Mode Required</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                You exited fullscreen mode. Please return to fullscreen to continue the exam. You cannot leave until you click Submit Exam.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleReturnToFullscreen}
+              className="w-full py-2.5 px-5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold shadow-lg transition"
+            >
+              Return to fullscreen
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Submit Exam Confirmation Modal */}
+      {showSubmitExamModal && (
+        <div className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-purple-100 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div className="space-y-2">
+              <h3 className="text-lg font-black text-indigo-950">Submit Exam?</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Are you sure you want to finish and submit the exam? Fullscreen mode will exit and you will return to the contest page.
+              </p>
+            </div>
+            <div className="flex items-center justify-end space-x-3">
+              <button
+                type="button"
+                onClick={() => setShowSubmitExamModal(false)}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmSubmitExam}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold shadow-md transition"
+              >
+                Confirm Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useEvent } from '../context/EventContext';
 import Logo from '../components/Logo';
@@ -22,6 +22,7 @@ const StudentLayout = () => {
   const { user, profile, logout } = useAuth();
   const { isEventClosed, isLeaderboardVisible } = useEvent();
   const navigate = useNavigate();
+  const isExamPage = Boolean(useMatch('/student/contest/day/:dayNumber'));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
@@ -45,6 +46,16 @@ const StudentLayout = () => {
     { name: '21-Day Contest', path: '/student/contest', icon: Calendar, highlight: !isEventClosed },
     ...(isLeaderboardVisible ? [{ name: 'Leaderboard', path: '/student/leaderboard', icon: Trophy }] : []),
   ];
+
+  if (isExamPage) {
+    return (
+      <div className="min-h-screen bg-[#f7f6fd] text-slate-800 flex flex-col font-sans selection:bg-purple-200 selection:text-purple-950">
+        <main className="flex-1 flex flex-col">
+          <Outlet />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#f7f6fd] text-slate-800 flex flex-col font-sans selection:bg-purple-200 selection:text-purple-950">
@@ -91,7 +102,17 @@ const StudentLayout = () => {
           <div className="hidden md:flex items-center space-x-1 bg-purple-50/70 p-1 rounded-full border border-purple-100/70">
             {studentNavLinks.map((link) => {
               const Icon = link.icon;
-              return (
+              if (isExamPage) {
+    return (
+      <div className="min-h-screen bg-[#f7f6fd] text-slate-800 flex flex-col font-sans selection:bg-purple-200 selection:text-purple-950">
+        <main className="flex-1 flex flex-col">
+          <Outlet />
+        </main>
+      </div>
+    );
+  }
+
+  return (
                 <NavLink
                   key={link.path}
                   to={link.path}
@@ -215,7 +236,17 @@ const StudentLayout = () => {
           <div className="md:hidden mt-2 max-w-6xl mx-auto rounded-3xl bg-white/95 backdrop-blur-xl border border-purple-100 shadow-lavender-lg px-4 pt-3 pb-5 space-y-2 pointer-events-auto">
             {studentNavLinks.map((link) => {
               const Icon = link.icon;
-              return (
+              if (isExamPage) {
+    return (
+      <div className="min-h-screen bg-[#f7f6fd] text-slate-800 flex flex-col font-sans selection:bg-purple-200 selection:text-purple-950">
+        <main className="flex-1 flex flex-col">
+          <Outlet />
+        </main>
+      </div>
+    );
+  }
+
+  return (
                 <NavLink
                   key={link.path}
                   to={link.path}
