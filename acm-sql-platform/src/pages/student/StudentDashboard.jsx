@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 
 import ThankYouScreen from '../../components/ThankYouScreen';
+import ContactCard from '../../components/ContactCard';
+import StayConnectedCard from '../../components/StayConnectedCard';
 
 const resolveName = (student) => {
   const raw =
@@ -226,10 +228,10 @@ const StudentDashboard = () => {
       {/* Main Dashboard Content: 70:30 Centered Two-Column Layout */}
       <div className="app-container py-6">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,70fr)_minmax(0,30fr)] gap-6 items-start">
-          {/* LEFT (70%): 21-Day SQL Contest Sprint */}
+          {/* LEFT (70%, Row 1): 21-Day SQL Contest Sprint */}
           <section
             id="contest-sprint-grid"
-            className="mbu-enter saas-card p-6 space-y-5"
+            className="mbu-enter saas-card p-6 space-y-5 order-1 lg:order-none lg:col-start-1 lg:row-start-1"
             style={{ animationDelay: '0.16s' }}
           >
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F3F0FC]">
@@ -344,13 +346,10 @@ const StudentDashboard = () => {
             )}
           </section>
 
-          {/* RIGHT (30%): Chapter Leaderboard + SQL Sandbox */}
-          <aside className="space-y-6">
-            {/* Chapter Leaderboard */}
-            <div
-              className="mbu-enter saas-card p-6 space-y-4"
-              style={{ animationDelay: '0.22s' }}
-            >
+          {/* RIGHT (30%, Row 1): Chapter Leaderboard */}
+          <aside className="mbu-enter saas-card p-6 space-y-4 order-2 lg:order-none lg:col-start-2 lg:row-start-1"
+            style={{ animationDelay: '0.22s' }}
+          >
               <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#F3F0FC]">
                 <div className="flex items-center gap-2 min-w-0">
                   <Trophy className="w-5 h-5 text-[#F59E0B] shrink-0" aria-hidden="true" />
@@ -424,36 +423,86 @@ const StudentDashboard = () => {
                   })}
                 </div>
               )}
-            </div>
-
-            {/* SQL Sandbox Playground */}
-            <div
-              className="mbu-enter mbu-lift rounded-2xl p-6 bg-[#2E1065] text-white border border-[#4C1D95] space-y-4"
-              style={{ animationDelay: '0.28s' }}
-            >
-              <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 transition-transform duration-200 hover:scale-105">
-                  <Code2 className="w-5 h-5 text-white" aria-hidden="true" />
-                </div>
-                <div className="space-y-1 min-w-0">
-                  <h3 className="font-display text-base font-bold text-white">
-                    SQL Sandbox Playground
-                  </h3>
-                  <p className="text-[13px] text-white/80 leading-relaxed">
-                    Test custom queries, practice JOINs, and experiment with SQL independently.
-                  </p>
-                </div>
-              </div>
-
-              <Link
-                to="/student/contest"
-                className="group inline-flex items-center justify-center gap-1.5 w-full h-10 rounded-lg bg-white text-[#2E1065] text-[13px] font-semibold hover:bg-[#F8F7FF] mbu-btn-press"
-              >
-                <span>Launch Playground</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
-            </div>
           </aside>
+
+          {/* LEFT (70%, Row 2): Contact Us */}
+          <ContactCard
+            className="order-4 lg:order-none lg:col-start-1 lg:row-start-2"
+            style={{ animationDelay: '0.26s' }}
+          />
+
+          {/* LEFT (70%, Row 3): Stay Connected with ACM MBU */}
+          <StayConnectedCard
+            className="order-5 lg:order-none lg:col-start-1 lg:row-start-3"
+            style={{ animationDelay: '0.30s' }}
+          />
+
+          {/* RIGHT (30%, Row 2): SQL Sandbox Playground */}
+          <div
+            className="mbu-enter mbu-lift rounded-[20px] p-6 bg-gradient-to-br from-white via-white to-[#F5F3FF] border border-[#EAE6F7] hover:border-[#DDD6FE] shadow-[0_4px_20px_-4px_rgba(109,40,217,0.08),0_1px_3px_rgba(25,22,59,0.04)] hover:shadow-[0_10px_28px_-6px_rgba(109,40,217,0.12),0_2px_6px_rgba(25,22,59,0.05)] transition-all duration-200 flex flex-col gap-5 order-3 lg:order-none lg:col-start-2 lg:row-start-2"
+            style={{ animationDelay: '0.28s' }}
+          >
+            {/* Top Section */}
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-[#F5F3FF] border border-[#E2D9FD] text-[#6D28D9] flex items-center justify-center shrink-0">
+                <Code2 className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h3 className="font-display text-lg font-bold text-[#19163B] leading-snug">
+                  SQL Sandbox Playground
+                </h3>
+                <p className="text-[13px] text-[#6B7280] leading-relaxed">
+                  Test custom queries, practice JOINs, and experiment with SQL independently.
+                </p>
+              </div>
+            </div>
+
+            {/* Middle Section: Decorative SQL Preview */}
+            <div
+              aria-hidden="true"
+              className="rounded-xl bg-[#F6F4FF] border border-[#E9E3FC] p-3.5 select-none overflow-hidden"
+            >
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#EAE4FA]">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#DDD6FE]" />
+                  <span className="w-2 h-2 rounded-full bg-[#C4B5FD]" />
+                  <span className="w-2 h-2 rounded-full bg-[#A78BFA]" />
+                </div>
+                <span className="font-mono text-[11px] font-medium text-[#7C3AED]/80">
+                  playground.sql
+                </span>
+              </div>
+              <pre className="font-mono text-xs leading-6 text-[#19163B] overflow-x-auto">
+                <code>
+                  <span className="block">
+                    <span className="inline-block w-4 text-[#9CA3AF]">1</span>
+                    <span className="text-[#6D28D9] font-semibold">SELECT</span> *
+                  </span>
+                  <span className="block">
+                    <span className="inline-block w-4 text-[#9CA3AF]">2</span>
+                    <span className="text-[#6D28D9] font-semibold">FROM</span> students
+                  </span>
+                  <span className="block">
+                    <span className="inline-block w-4 text-[#9CA3AF]">3</span>
+                    <span className="text-[#6D28D9] font-semibold">WHERE</span> active ={' '}
+                    <span className="text-[#059669] font-semibold">TRUE</span>;
+                  </span>
+                </code>
+              </pre>
+            </div>
+
+            {/* Bottom Section: Launch CTA */}
+            <Link
+              to="/student/contest"
+              className="group inline-flex items-center justify-center gap-2 w-full h-10 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-[13px] font-semibold shadow-sm shadow-[#6D28D9]/20 transition-colors duration-200 mbu-btn-press focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] focus-visible:ring-offset-2"
+            >
+              <span>Launch Playground</span>
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
         </div>
       </div>
     </div>
