@@ -131,8 +131,8 @@ const Leaderboard = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    const fetchLeaderboard = async () => {
-      setLoading(true);
+    const fetchLeaderboard = async (showLoading = true) => {
+      if (showLoading) setLoading(true);
       setError(null);
       try {
         // Query live student profiles ordered by total XP points using `name` column
@@ -149,11 +149,34 @@ const Leaderboard = () => {
         setError(err.message);
         setLeaders([]);
       } finally {
-        setLoading(false);
+        if (showLoading) setLoading(false);
       }
     };
 
-    fetchLeaderboard();
+    const refreshVisibleLeaderboard = () => {
+      if (document.visibilityState === 'visible') {
+        void fetchLeaderboard(false);
+      }
+    };
+
+    void fetchLeaderboard();
+    window.addEventListener('focus', refreshVisibleLeaderboard);
+    document.addEventListener('visibilitychange', refreshVisibleLeaderboard);
+
+    const profilesChannel = supabase
+      .channel('leaderboard-profile-sync')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'profiles' },
+        () => { void fetchLeaderboard(false); }
+      )
+      .subscribe();
+
+    return () => {
+      window.removeEventListener('focus', refreshVisibleLeaderboard);
+      document.removeEventListener('visibilitychange', refreshVisibleLeaderboard);
+      supabase.removeChannel(profilesChannel);
+    };
   }, []);
 
   const resolveName = (student) => {

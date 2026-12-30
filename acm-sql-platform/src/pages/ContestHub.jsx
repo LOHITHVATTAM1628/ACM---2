@@ -65,7 +65,7 @@ const ProgressRing = ({ percent }) => {
 };
 
 const ContestHub = () => {
-  const { profile } = useAuth();
+  const { profile, refreshProfile } = useAuth();
   const { isEventClosed } = useEvent();
   const navigate = useNavigate();
   const [challenges, setChallenges] = useState([]);
@@ -95,8 +95,9 @@ const ContestHub = () => {
       }
     };
 
+    void refreshProfile();
     fetchChallenges();
-  }, []);
+  }, [refreshProfile]);
 
   // Strict dynamic status: locked/unlocked state depends on database is_unlocked and global kill switch
   const getStatus = (challenge) => {

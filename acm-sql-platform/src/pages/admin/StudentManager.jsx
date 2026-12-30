@@ -101,45 +101,24 @@ const StudentManager = () => {
     setActionNotice(null);
 
     try {
-      // 1. Reset core stats in profiles
-      const { error: profErr } = await supabase
-        .from('profiles')
-        .update({ total_points: 0, streak_count: 0 })
-        .eq('id', student.id);
+      const rpcArguments = { p_student_id: student.id };
+      const { data, error } = await supabase.rpc('reset_student_progress', rpcArguments);
 
-      if (profErr) {
-        console.error('Error resetting profile stats:', profErr.message);
-        throw profErr;
+      if (error) {
+        console.error('Supabase RPC reset_student_progress failed:', {
+          arguments: rpcArguments,
+          error,
+        });
+        throw error;
       }
 
-      // 2. Clear quiz attempts
-      const { error: quizErr } = await supabase
-        .from('quiz_attempts')
-        .delete()
-        .eq('user_id', student.id);
-
-      if (quizErr) {
-        console.warn('Notice deleting quiz attempts:', quizErr.message);
+      const result = Array.isArray(data) ? data[0] : data;
+      if (!result || Number(result.updated_profiles) !== 1) {
+        console.error('Supabase RPC reset_student_progress returned an unexpected result:', data);
+        throw new Error('The database did not confirm the student profile reset.');
       }
 
-      // 3. Clear challenge submissions (Commit2Query) if table exists
-      try {
-        await supabase
-          .from('challenge_submissions')
-          .delete()
-          .eq('user_id', student.id);
-      } catch (subErr) {
-        console.warn('Notice deleting challenge submissions:', subErr);
-      }
-
-      // Clear any local Commit2Query attempt locks for this student
-      Object.keys(localStorage).forEach((key) => {
-        if (key.startsWith(`sql_attempted_${student.id}_`)) {
-          localStorage.removeItem(key);
-        }
-      });
-
-      // 4. Update local state immediately
+      // Update the admin list only after the atomic database reset succeeds.
       setStudents((prev) =>
         prev.map((s) =>
           s.id === student.id ? { ...s, total_points: 0, streak_count: 0 } : s

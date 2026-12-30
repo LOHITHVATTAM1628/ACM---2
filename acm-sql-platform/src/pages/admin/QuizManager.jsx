@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../lib/supabase';
 import { 
   HelpCircle, 
@@ -12,10 +12,8 @@ import {
   Loader2, 
   Search, 
   Layers, 
-  Check, 
   X,
-  Calendar,
-  Sparkles
+  Calendar
 } from 'lucide-react';
 
 const initialQuizForm = {
@@ -28,6 +26,17 @@ const initialQuizForm = {
   explanation: '',
 };
 
+const getSupabaseErrorMessage = (error, fallback) => {
+  const parts = [
+    error?.message || fallback,
+    error?.details,
+    error?.hint ? `Hint: ${error.hint}` : null,
+    error?.code ? `Code: ${error.code}` : null,
+  ];
+
+  return [...new Set(parts.filter(Boolean))].join(' ');
+};
+
 const QuizManager = () => {
   const [activeTab, setActiveTab] = useState('questions'); // 'questions' | 'reset'
   const [formData, setFormData] = useState(initialQuizForm);
@@ -38,7 +47,8 @@ const QuizManager = () => {
   const [questions, setQuestions] = useState([]);
   const [topics, setTopics] = useState([]);
   const [challenges, setChallenges] = useState([]);
-  const [students, setStudents] = useState([]);
+  const [challengeLoadError, setChallengeLoadError] = useState(null);
+  const [isLoadingChallenges, setIsLoadingChallenges] = useState(true);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedChallengeFilter, setSelectedChallengeFilter] = useState('ALL');
@@ -46,27 +56,30 @@ const QuizManager = () => {
 
   // Reset Quiz Attempt State
   const [studentsList, setStudentsList] = useState([]);
+  const [studentsLoadError, setStudentsLoadError] = useState(null);
   const [isLoadingStudents, setIsLoadingStudents] = useState(true);
   const [resetStudentId, setResetStudentId] = useState('');
   const [resetChallengeId, setResetChallengeId] = useState('');
-  const [resetting, setResetting] = useState(false);
+  const [resettingAction, setResettingAction] = useState(null);
   const [resetNotice, setResetNotice] = useState(null);
 
-  useEffect(() => {
-    fetchInitialData();
-    fetchStudentsList();
-  }, []);
+  const isResetting = resettingAction !== null;
+  const isResettingQuizDay = resettingAction === 'quiz-day';
+  const isResettingQuery = resettingAction === 'query';
 
-  const fetchStudentsList = async () => {
+  const fetchStudentsList = useCallback(async () => {
     setIsLoadingStudents(true);
+    setStudentsLoadError(null);
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, name, email')
+        .select('*')
         .eq('role', 'student');
 
       if (error) {
-        console.error("Error fetching students:", error.message);
+        const message = getSupabaseErrorMessage(error, 'Failed to load students.');
+        console.error('Supabase profiles query failed while loading reset controls:', error);
+        setStudentsLoadError(message);
         setStudentsList([]);
       } else {
         const list = data || [];
@@ -76,55 +89,102 @@ const QuizManager = () => {
         }
       }
     } catch (err) {
-      console.error("Error fetching students:", err.message || err);
+      const message = getSupabaseErrorMessage(err, 'Failed to load students.');
+      console.error('Unexpected error while loading students for reset controls:', err);
+      setStudentsLoadError(message);
       setStudentsList([]);
     } finally {
       setIsLoadingStudents(false);
     }
-  };
+  }, []);
 
-  const fetchInitialData = async () => {
+  const fetchInitialData = useCallback(async () => {
     setLoading(true);
+    setIsLoadingChallenges(true);
+    setChallengeLoadError(null);
     try {
+      const loadErrors = [];
+
       // 1. Fetch 21-Day challenges for dropdown & lookup
-      const { data: challengesData } = await supabase
+      const { data: challengesData, error: challengesError } = await supabase
         .from('challenges')
         .select('id, day_number, title')
         .order('day_number', { ascending: true });
 
-      setChallenges(challengesData || []);
+      if (challengesError) {
+        const message = getSupabaseErrorMessage(challengesError, 'Failed to load challenge days.');
+        console.error('Supabase challenges query failed in QuizManager:', challengesError);
+        setChallenges([]);
+        setResetChallengeId('');
+        setChallengeLoadError(message);
+        loadErrors.push(`Challenge days: ${message}`);
+      } else {
+        const challengeRows = challengesData || [];
+        setChallenges(challengeRows);
+        setChallengeLoadError(
+          challengeRows.length === 0 ? 'No challenge days are available to reset.' : null
+        );
+        setResetChallengeId((currentId) => (
+          challengeRows.some((challenge) => challenge.id === currentId)
+            ? currentId
+            : (challengeRows[0]?.id || '')
+        ));
+
+        if (challengeRows.length > 0) {
+          setFormData((prev) => (
+            prev.challenge_id ? prev : { ...prev, challenge_id: challengeRows[0].id }
+          ));
+        }
+      }
+      setIsLoadingChallenges(false);
 
       // 2. Fetch curriculum topics
-      const { data: topicsData } = await supabase
+      const { data: topicsData, error: topicsError } = await supabase
         .from('topics')
         .select('id, title')
         .order('order_index', { ascending: true });
 
-      setTopics(topicsData || []);
-
-      if (challengesData && challengesData.length > 0 && !formData.challenge_id) {
-        setFormData(prev => ({ ...prev, challenge_id: challengesData[0].id }));
-      }
-      if (challengesData && challengesData.length > 0 && !resetChallengeId) {
-        setResetChallengeId(challengesData[0].id);
+      if (topicsError) {
+        const message = getSupabaseErrorMessage(topicsError, 'Failed to load curriculum topics.');
+        console.error('Supabase topics query failed in QuizManager:', topicsError);
+        setTopics([]);
+        loadErrors.push(`Topics: ${message}`);
+      } else {
+        setTopics(topicsData || []);
       }
 
       // 3. Fetch questions from Supabase
-      const { data: qData, error } = await supabase
+      const { data: qData, error: questionsError } = await supabase
         .from('quiz_questions')
         .select('*')
         .order('id', { ascending: true });
 
-      if (error) {
-        console.warn('quiz_questions query notice:', error.message);
+      if (questionsError) {
+        const message = getSupabaseErrorMessage(questionsError, 'Failed to load quiz questions.');
+        console.error('Supabase quiz_questions query failed in QuizManager:', questionsError);
+        setQuestions([]);
+        loadErrors.push(`Questions: ${message}`);
+      } else {
+        setQuestions(qData || []);
       }
-      setQuestions(qData || []);
+
+      if (loadErrors.length > 0) {
+        setNotice({ type: 'error', text: loadErrors.join(' ') });
+      }
     } catch (err) {
-      console.error('Quiz fetch notice:', err);
+      const message = getSupabaseErrorMessage(err, 'Failed to load quiz manager data.');
+      console.error('Unexpected QuizManager data-loading error:', err);
+      setNotice({ type: 'error', text: message });
     } finally {
+      setIsLoadingChallenges(false);
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchInitialData();
+    fetchStudentsList();
+  }, [fetchInitialData, fetchStudentsList]);
 
   // Reset every student's knowledge-check attempt for the selected contest day.
   // The RPC performs authorization, point calculation, deletion, and deduction
@@ -136,8 +196,8 @@ const QuizManager = () => {
     }
 
     const challengeObj = challenges.find((challenge) => challenge.id === resetChallengeId);
-    const dayNum = challengeObj?.day_number;
-    if (!dayNum) {
+    const dayNum = Number(challengeObj?.day_number);
+    if (!Number.isInteger(dayNum) || dayNum < 1) {
       setResetNotice({ type: 'error', message: 'The selected challenge has no valid contest day.' });
       return;
     }
@@ -147,37 +207,64 @@ const QuizManager = () => {
     );
     if (!confirmed) return;
 
-    setResetting(true);
+    setResettingAction('quiz-day');
     setResetNotice(null);
 
     try {
-      const { data, error } = await supabase.rpc('reset_quiz_for_day', {
-        p_day: dayNum,
-      });
+      const rpcArguments = { p_day: dayNum };
+      const { data, error } = await supabase.rpc('reset_quiz_for_day', rpcArguments);
 
-      if (error) throw error;
-
-      // Remove browser backups for this day. Database state is authoritative;
-      // this only prevents stale local quiz results from being displayed.
-      for (const student of studentsList) {
-        try {
-          localStorage.removeItem(`quiz_attempt_${student.id}_${challengeObj.id}`);
-        } catch {}
+      if (error) {
+        const message = getSupabaseErrorMessage(error, 'The quiz-day reset RPC failed.');
+        console.error('Supabase RPC reset_quiz_for_day failed:', {
+          arguments: rpcArguments,
+          error,
+        });
+        setResetNotice({
+          type: 'error',
+          message: `Day ${dayNum} was not reset. ${message}`,
+        });
+        return;
       }
 
-      const result = data || {};
+      // A scalar JSON/JSONB function returns an object. Accept a one-row table result
+      // too, so an older compatible function does not produce a false zero-count notice.
+      const result = Array.isArray(data) ? data[0] : data;
+      const summaryFields = ['deleted_attempts', 'affected_students', 'deducted_points'];
+      const hasValidSummary = result && typeof result === 'object' && summaryFields.every((field) => (
+        typeof result[field] === 'number'
+        && Number.isFinite(result[field])
+        && result[field] >= 0
+      ));
+
+      if (!hasValidSummary) {
+        console.error('Supabase RPC reset_quiz_for_day returned an unexpected result:', data);
+        setResetNotice({
+          type: 'error',
+          message: `The Day ${dayNum} reset outcome could not be verified because the RPC returned an invalid summary. Check Supabase before retrying.`,
+        });
+        return;
+      }
+
       setResetNotice({
         type: 'success',
         message: `Reset Day ${dayNum}: deleted ${result.deleted_attempts ?? 0} quiz attempt(s) for ${result.affected_students ?? 0} student(s) and deducted ${result.deducted_points ?? 0} XP. Students can retake the quiz.`,
       });
+
+      // Reload profiles so any displayed point totals reflect the deduction.
+      await fetchStudentsList();
     } catch (err) {
-      console.error('Reset quiz day error:', err);
+      const message = getSupabaseErrorMessage(
+        err,
+        'Failed to reset quiz attempts for this day. No changes were applied.'
+      );
+      console.error('Unexpected error while resetting a quiz day:', err);
       setResetNotice({
         type: 'error',
-        message: err.message || 'Failed to reset quiz attempts for this day. No changes were applied.',
+        message: `Day ${dayNum} was not reset. ${message}`,
       });
     } finally {
-      setResetting(false);
+      setResettingAction(null);
     }
   };
 
@@ -187,24 +274,44 @@ const QuizManager = () => {
       return;
     }
 
-    setResetting(true);
+    setResettingAction('query');
     setResetNotice(null);
 
     try {
-      const { error: subErr } = await supabase
-        .from('challenge_submissions')
-        .delete()
-        .eq('user_id', resetStudentId)
-        .eq('challenge_id', resetChallengeId);
+      const rpcArguments = {
+        p_student_id: resetStudentId,
+        p_challenge_id: resetChallengeId,
+      };
+      const { data, error: resetError } = await supabase.rpc(
+        'reset_challenge_submission',
+        rpcArguments
+      );
 
-      if (subErr) {
-        console.warn('Notice deleting challenge submission:', subErr.message);
+      if (resetError) {
+        const message = getSupabaseErrorMessage(resetError, 'Failed to reset the SQL submission.');
+        console.error('Supabase RPC reset_challenge_submission failed:', {
+          arguments: rpcArguments,
+          error: resetError,
+        });
+        setResetNotice({
+          type: 'error',
+          message: `Commit2Query attempt was not reset. ${message}`,
+        });
+        return;
       }
 
-      localStorage.removeItem(`sql_attempted_${resetStudentId}_${resetChallengeId}`);
+      const result = Array.isArray(data) ? data[0] : data;
+      if (!result || typeof result.reset_submissions !== 'number') {
+        console.error('Supabase RPC reset_challenge_submission returned an unexpected result:', data);
+        setResetNotice({
+          type: 'error',
+          message: 'The Commit2Query reset completed with an unverified response. Refresh before retrying.',
+        });
+        return;
+      }
 
       const studentProfile = studentsList.find(s => s.id === resetStudentId);
-      const studentName = studentProfile?.name || studentProfile?.email || 'Student';
+      const studentName = studentProfile?.name || studentProfile?.full_name || studentProfile?.email || 'Student';
       const challengeObj = challenges.find(c => c.id === resetChallengeId);
       const dayNum = challengeObj?.day_number || '?';
 
@@ -213,13 +320,14 @@ const QuizManager = () => {
         message: `Commit2Query attempt reset for ${studentName} (Day ${dayNum}). They can now submit a new SQL query.`,
       });
     } catch (err) {
-      console.error('Error resetting Commit2Query attempt:', err);
+      const message = getSupabaseErrorMessage(err, 'Failed to reset Commit2Query attempt.');
+      console.error('Unexpected error while resetting Commit2Query attempt:', err);
       setResetNotice({
         type: 'error',
-        message: err.message || 'Failed to reset Commit2Query attempt.',
+        message,
       });
     } finally {
-      setResetting(false);
+      setResettingAction(null);
     }
   };
 
@@ -234,7 +342,7 @@ const QuizManager = () => {
     setNotice(null);
     let parsedOpts = item.options;
     if (typeof parsedOpts === 'string') {
-      try { parsedOpts = JSON.parse(parsedOpts); } catch (e) { parsedOpts = ['', '', '', '']; }
+      try { parsedOpts = JSON.parse(parsedOpts); } catch { parsedOpts = ['', '', '', '']; }
     }
     
     // Support both correct_answer and correct_option_index schema variants
@@ -602,7 +710,7 @@ const QuizManager = () => {
                     const isCurrent = isEditing && formData.id === q.id;
                     let parsedOpts = q.options;
                     if (typeof parsedOpts === 'string') {
-                      try { parsedOpts = JSON.parse(parsedOpts); } catch (e) { parsedOpts = []; }
+                      try { parsedOpts = JSON.parse(parsedOpts); } catch { parsedOpts = []; }
                     }
 
                     const resolvedCorrect = q.correct_answer !== undefined 
@@ -751,21 +859,37 @@ const QuizManager = () => {
                 <select
                   value={resetStudentId}
                   onChange={(e) => setResetStudentId(e.target.value)}
-                  disabled={isLoadingStudents || studentsList.length === 0}
+                  disabled={isLoadingStudents || studentsList.length === 0 || isResetting}
+                  aria-describedby={studentsLoadError ? 'students-load-error' : undefined}
                   className="w-full px-3.5 py-2.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs font-semibold text-indigo-950 focus:outline-none focus:border-cyan-400 disabled:opacity-60"
                 >
                   {isLoadingStudents ? (
                     <option value="">Loading students...</option>
+                  ) : studentsLoadError ? (
+                    <option value="">Unable to load students</option>
                   ) : studentsList.length === 0 ? (
                     <option value="">No students found</option>
                   ) : (
                     studentsList.map((student) => (
                       <option key={student.id} value={student.id}>
-                        {student.name || student.email || 'Student'} ({student.email || 'No email'})
+                        {student.name || student.full_name || student.email || 'Student'} ({student.email || 'No email'})
                       </option>
                     ))
                   )}
                 </select>
+                {studentsLoadError && (
+                  <div id="students-load-error" role="alert" className="mt-1.5 text-[11px] text-rose-600">
+                    <span>{studentsLoadError}</span>{' '}
+                    <button
+                      type="button"
+                      onClick={fetchStudentsList}
+                      disabled={isLoadingStudents || isResetting}
+                      className="font-bold underline disabled:opacity-50"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Select Challenge */}
@@ -776,14 +900,35 @@ const QuizManager = () => {
                 <select
                   value={resetChallengeId}
                   onChange={(e) => setResetChallengeId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs font-semibold text-indigo-950 focus:outline-none focus:border-cyan-400"
+                  disabled={isLoadingChallenges || challenges.length === 0 || isResetting}
+                  aria-describedby={challengeLoadError ? 'challenge-load-error' : undefined}
+                  className="w-full px-3.5 py-2.5 bg-[#f7f6fd] border border-purple-100 rounded-xl text-xs font-semibold text-indigo-950 focus:outline-none focus:border-cyan-400 disabled:opacity-60"
                 >
-                  {challenges.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      Day {c.day_number}: {c.title}
-                    </option>
-                  ))}
+                  {isLoadingChallenges && challenges.length === 0 ? (
+                    <option value="">Loading challenge days...</option>
+                  ) : challengeLoadError ? (
+                    <option value="">No challenge day available</option>
+                  ) : (
+                    challenges.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        Day {c.day_number}: {c.title}
+                      </option>
+                    ))
+                  )}
                 </select>
+                {challengeLoadError && (
+                  <div id="challenge-load-error" role="alert" className="mt-1.5 text-[11px] text-rose-600">
+                    <span>{challengeLoadError}</span>{' '}
+                    <button
+                      type="button"
+                      onClick={fetchInitialData}
+                      disabled={isLoadingChallenges || isResetting}
+                      className="font-bold underline disabled:opacity-50"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -800,11 +945,12 @@ const QuizManager = () => {
               </div>
               <button
                 type="button"
-                disabled={resetting || !resetChallengeId}
+                disabled={isResetting || isLoadingChallenges || Boolean(challengeLoadError) || !resetChallengeId}
+                aria-busy={isResettingQuizDay}
                 onClick={handleResetStudentQuiz}
                 className="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-indigo-950 text-xs font-extrabold shadow-lg shadow-rose-600/30 flex items-center justify-center space-x-2 transition disabled:opacity-50"
               >
-                {resetting ? (
+                {isResettingQuizDay ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span>Resetting Day & Adjusting XP...</span>
@@ -828,12 +974,22 @@ const QuizManager = () => {
               </div>
               <button
                 type="button"
-                disabled={resetting || !resetStudentId || !resetChallengeId}
+                disabled={isResetting || !resetStudentId || !resetChallengeId}
+                aria-busy={isResettingQuery}
                 onClick={handleResetStudentQuery}
                 className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm flex items-center justify-center space-x-2 transition disabled:opacity-50 shrink-0"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Query Attempt</span>
+                {isResettingQuery ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Resetting Query...</span>
+                  </>
+                ) : (
+                  <>
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Reset Query Attempt</span>
+                  </>
+                )}
               </button>
             </div>
 

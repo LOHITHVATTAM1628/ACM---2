@@ -33,7 +33,7 @@ const resolveName = (student) => {
 };
 
 const StudentDashboard = () => {
-  const { user, profile } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const { isEventClosed } = useEvent();
   const navigate = useNavigate();
   const [challenges, setChallenges] = useState([]);
@@ -51,32 +51,59 @@ const StudentDashboard = () => {
     'Student';
 
   useEffect(() => {
-    const fetchStudentPortalData = async () => {
-      setLoading(true);
+    const fetchStudentPortalData = async (showLoading = true) => {
+      if (showLoading) setLoading(true);
       try {
-        const { data: challengesData } = await supabase
+        const { data: challengesData, error: challengesError } = await supabase
           .from('challenges')
           .select('*')
           .order('day_number', { ascending: true });
 
+        if (challengesError) throw challengesError;
         setChallenges(challengesData || []);
 
-        const { data: leaderData } = await supabase
+        const { data: leaderData, error: leadersError } = await supabase
           .from('profiles')
           .select('id, name, email, total_points, streak_count')
           .order('total_points', { ascending: false })
           .limit(5);
 
+        if (leadersError) throw leadersError;
         setTopStudents(leaderData || []);
       } catch (err) {
         console.error('Error fetching student dashboard data:', err);
       } finally {
-        setLoading(false);
+        if (showLoading) setLoading(false);
       }
     };
 
-    fetchStudentPortalData();
-  }, []);
+    const refreshVisibleDashboard = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshProfile();
+        void fetchStudentPortalData(false);
+      }
+    };
+
+    void refreshProfile();
+    void fetchStudentPortalData();
+    window.addEventListener('focus', refreshVisibleDashboard);
+    document.addEventListener('visibilitychange', refreshVisibleDashboard);
+
+    const profilesChannel = supabase
+      .channel('student-dashboard-profile-sync')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'profiles' },
+        () => { void fetchStudentPortalData(false); }
+      )
+      .subscribe();
+
+    return () => {
+      window.removeEventListener('focus', refreshVisibleDashboard);
+      document.removeEventListener('visibilitychange', refreshVisibleDashboard);
+      supabase.removeChannel(profilesChannel);
+    };
+  }, [refreshProfile]);
 
   const filteredChallenges = useMemo(() => {
     if (!searchQuery.trim()) return challenges;

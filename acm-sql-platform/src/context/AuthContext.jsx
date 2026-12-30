@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 
 const AuthContext = createContext({
@@ -17,11 +17,19 @@ export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const profileRequestRef = useRef(0);
 
   // Reliable fetchProfile helper: strictly reads real DB profile from Supabase
   const fetchProfile = useCallback(async (userId, currentUser = null) => {
+    const requestId = ++profileRequestRef.current;
+    const applyProfile = (nextProfile) => {
+      if (requestId === profileRequestRef.current) {
+        setProfile(nextProfile);
+      }
+    };
+
     if (!userId) {
-      setProfile(null);
+      applyProfile(null);
       return null;
     }
 
@@ -35,7 +43,7 @@ export const AuthProvider = ({ children }) => {
 
       // If profile exists in the database, prioritize it and sync state
       if (!error && data) {
-        setProfile(data);
+        applyProfile(data);
         return data;
       }
 
@@ -81,13 +89,13 @@ export const AuthProvider = ({ children }) => {
             .maybeSingle();
 
           if (retryData) {
-            setProfile(retryData);
+            applyProfile(retryData);
             return retryData;
           }
         }
 
         const resolved = insertedData || newProfilePayload;
-        setProfile(resolved);
+        applyProfile(resolved);
         return resolved;
       }
 
@@ -126,6 +134,7 @@ export const AuthProvider = ({ children }) => {
           (payload) => {
             console.log('⚡ Realtime profile update received:', payload.new);
             if (payload?.new && mounted) {
+              profileRequestRef.current += 1;
               setProfile((prev) => ({
                 ...(prev || {}),
                 ...payload.new,
@@ -155,6 +164,7 @@ export const AuthProvider = ({ children }) => {
             await fetchProfile(currentUser.id, currentUser);
             setupRealtimeSubscription(currentUser.id);
           } else {
+            profileRequestRef.current += 1;
             setProfile(null);
           }
         }
@@ -183,6 +193,7 @@ export const AuthProvider = ({ children }) => {
           await fetchProfile(currentUser.id, currentUser);
           setupRealtimeSubscription(currentUser.id);
         } else {
+          profileRequestRef.current += 1;
           setProfile(null);
           if (realtimeChannel) {
             supabase.removeChannel(realtimeChannel);
@@ -276,6 +287,7 @@ export const AuthProvider = ({ children }) => {
       const { error } = await supabase.auth.signOut();
       setUser(null);
       setSession(null);
+      profileRequestRef.current += 1;
       setProfile(null);
       return { error };
     } finally {
@@ -283,12 +295,36 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const refreshProfile = async () => {
+  const refreshProfile = useCallback(async () => {
     if (user?.id) {
       return await fetchProfile(user.id, user);
     }
     return null;
-  };
+  }, [user, fetchProfile]);
+
+  // Re-read the authoritative profile after returning to the app. This covers
+  // missed Realtime events and makes admin point/progress resets visible without
+  // requiring the student to sign out.
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const refreshWhenFocused = () => {
+      void refreshProfile();
+    };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshProfile();
+      }
+    };
+
+    window.addEventListener('focus', refreshWhenFocused);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+
+    return () => {
+      window.removeEventListener('focus', refreshWhenFocused);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, [user?.id, refreshProfile]);
 
   const value = {
     user,
