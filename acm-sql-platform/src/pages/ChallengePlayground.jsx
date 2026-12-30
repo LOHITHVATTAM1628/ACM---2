@@ -6,7 +6,7 @@ import { oneDark } from '@codemirror/theme-one-dark';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useEvent } from '../context/EventContext';
-import { executeChallenge, executeDryRun, getSqlInstance, inspectSchema } from '../lib/sqlEngine';
+import { executeChallenge, getSqlInstance, inspectSchema } from '../lib/sqlEngine';
 import ThankYouScreen from '../components/ThankYouScreen';
 import { 
   Play, 
@@ -748,7 +748,8 @@ const ChallengePlayground = () => {
     setQuizSubmitted(false);
   };
 
-  // Execute dry-run ("Run Code")
+  // Execute a repeatable preview. This never consumes the submission attempt,
+  // changes the timer, writes to Supabase, or awards points.
   const handleRunCode = async () => {
     if (!challenge) {
       console.warn("No active challenge loaded.");
@@ -756,70 +757,70 @@ const ChallengePlayground = () => {
     }
     if (!code || !code.trim()) {
       const emptyMsg = "Please enter a SQL query before running.";
-      setResults({ studentOutput: { columns: [], values: [] }, error: emptyMsg });
-      setEditorSubTab('console');
+      setResults({
+        studentOutput: { columns: [], values: [] },
+        expectedOutput: null,
+        isCorrect: false,
+        error: emptyMsg,
+        testStatus: 'error',
+      });
+      setEditorSubTab('output');
       setLogs((prev) => [...prev, { type: 'warn', text: `[Query Warning] ${emptyMsg}` }]);
       return;
     }
 
     setIsRunning(true);
     setShowSuccessBanner(false);
-    
+
     try {
-      const dryResult = await executeDryRun({
+      // Use the same local grader as final submission so preview feedback is
+      // meaningful, while keeping this path completely side-effect free.
+      const testResult = await executeChallenge({
         initSql: challenge.init_sql,
         studentQuery: code,
+        solutionQuery: challenge.solution_query,
       });
+      const testStatus = testResult.error
+        ? 'error'
+        : testResult.isCorrect
+        ? 'passed'
+        : 'failed';
 
-      if (dryResult.error) {
-        console.log("SQL Execution Error:", dryResult.error);
-        setResults({
-          studentOutput: { columns: [], values: [] },
-          expectedOutput: null,
-          isCorrect: null,
-          error: dryResult.error,
-          executionTimeMs: dryResult.executionTimeMs,
-        });
-        setEditorSubTab('console');
+      setResults({ ...testResult, testStatus });
+      setEditorSubTab('output');
+
+      if (testResult.error) {
         setLogs((prev) => [
           ...prev,
-          { 
-            type: 'error', 
-            text: `[SQL Execution Error] ${dryResult.error} (${dryResult.executionTimeMs}ms)` 
-          },
+          { type: 'error', text: `[Test Failed] ${testResult.error}` },
+        ]);
+      } else if (testResult.isCorrect) {
+        setLogs((prev) => [
+          ...prev,
+          { type: 'success', text: 'Test case passed! You can submit the code.' },
         ]);
       } else {
-        setResults({
-          studentOutput: dryResult.studentOutput,
-          expectedOutput: null,
-          isCorrect: null,
-          error: null,
-          executionTimeMs: dryResult.executionTimeMs,
-        });
-        setEditorSubTab('output');
         setLogs((prev) => [
           ...prev,
-          { 
-            type: 'success', 
-            text: `[Dry Run] Query executed successfully in ${dryResult.executionTimeMs}ms. Returned ${dryResult.studentOutput?.values?.length || 0} row(s).` 
-          },
+          { type: 'warn', text: 'Test case failed: output mismatch. Edit your query and try again.' },
         ]);
       }
     } catch (err) {
-      console.log("SQL Execution Error:", err);
+      const errorMessage = err.message || String(err);
+      console.log("SQL Test Error:", err);
       setResults({
         studentOutput: { columns: [], values: [] },
-        error: err.message || String(err),
+        expectedOutput: null,
+        isCorrect: false,
+        error: errorMessage,
+        testStatus: 'error',
       });
-      setEditorSubTab('console');
-      setLogs((prev) => [...prev, { type: 'error', text: `[Execution Exception] ${err.message || String(err)}` }]);
+      setEditorSubTab('output');
+      setLogs((prev) => [...prev, { type: 'error', text: `[Test Error] ${errorMessage}` }]);
     } finally {
+      // Run Code is preview-only. Do not lock the editor, timer, local attempt,
+      // submission row, or points here.
       setIsRunning(false);
-      setIsSqlLocked(true);
-      const activeUserId = profile?.id || user?.id;
-      if (activeUserId && challenge?.id) {
-        localStorage.setItem(`sql_attempted_${activeUserId}_${challenge.id}`, 'true');
-      }
     }
   };
 
@@ -867,8 +868,28 @@ const ChallengePlayground = () => {
           { type: 'error', text: `[Submission Failed] ${gradeResult.error}` },
         ]);
       } else if (gradeResult.isCorrect) {
+        const activeUserId = profile?.id || user?.id;
+        if (!activeUserId) {
+          throw new Error('Authentication error: could not identify the submitting student.');
+        }
+
+        // Confirm the final submission before awarding points. Supabase must
+        // enforce a unique (user_id, challenge_id) constraint.
+        const { data: submission, error: submissionError } = await supabase
+          .from('challenge_submissions')
+          .insert([{ user_id: activeUserId, challenge_id: challenge.id }])
+          .select('id')
+          .single();
+
+        if (submissionError || !submission) {
+          throw new Error(
+            submissionError?.code === '23505'
+              ? 'This challenge has already been submitted.'
+              : submissionError?.message || 'Could not confirm the challenge submission.'
+          );
+        }
+
         setEditorSubTab('output');
-        setShowSuccessBanner(true);
         setLogs((prev) => [
           ...prev,
           { 
@@ -877,25 +898,22 @@ const ChallengePlayground = () => {
           },
         ]);
 
-        // Award points in profiles table if logged in
-        if (profile?.id) {
-          try {
-            const newPoints = (profile.total_points || 0) + (challenge.points || 100);
-            const newStreak = Math.max(profile.streak_count || 0, Number(challenge.day_number) || 1);
-            const { error: updateErr } = await supabase
-              .from('profiles')
-              .update({
-                total_points: newPoints,
-                streak_count: newStreak,
-              })
-              .eq('id', profile.id);
+        // Award points only after the final submission is confirmed.
+        const newPoints = (profile?.total_points || 0) + (challenge.points || 100);
+        const newStreak = Math.max(profile?.streak_count || 0, Number(challenge.day_number) || 1);
+        const { error: updateErr } = await supabase
+          .from('profiles')
+          .update({
+            total_points: newPoints,
+            streak_count: newStreak,
+          })
+          .eq('id', activeUserId);
 
-            if (updateErr) throw updateErr;
-            await refreshProfile();
-          } catch (e) {
-            console.warn('Profile points sync notice:', e);
-          }
-        }
+        if (updateErr) throw updateErr;
+        await refreshProfile();
+        setShowSuccessBanner(true);
+        setIsSqlLocked(true);
+        localStorage.setItem(`sql_attempted_${activeUserId}_${challenge.id}`, 'true');
       } else {
         setEditorSubTab('expected');
         setLogs((prev) => [
@@ -912,11 +930,6 @@ const ChallengePlayground = () => {
       setLogs((prev) => [...prev, { type: 'error', text: `[Submission Exception] ${err.message || String(err)}` }]);
     } finally {
       setIsRunning(false);
-      setIsSqlLocked(true);
-      const activeUserId = profile?.id || user?.id;
-      if (activeUserId && challenge?.id) {
-        localStorage.setItem(`sql_attempted_${activeUserId}_${challenge.id}`, 'true');
-      }
     }
   };
 
@@ -1870,11 +1883,23 @@ const ChallengePlayground = () => {
                 {/* OUTPUT SUB-TAB */}
                 {editorSubTab === 'output' && (
                   <div>
+                    {results?.testStatus === 'passed' && (
+                      <div className="mb-3 p-3 rounded-xl bg-emerald-50 border border-emerald-500/40 text-emerald-700 font-bold flex items-center space-x-2">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span>Test case passed! You can submit the code.</span>
+                      </div>
+                    )}
+                    {results?.testStatus === 'failed' && (
+                      <div className="mb-3 p-3 rounded-xl bg-amber-50 border border-amber-500/40 text-amber-700 font-bold flex items-center space-x-2">
+                        <AlertCircle className="w-4 h-4 shrink-0" />
+                        <span>Test case failed. Output mismatch. Edit your query and try again.</span>
+                      </div>
+                    )}
                     {results?.error ? (
                       <div className="p-3 rounded-xl bg-rose-50 border border-rose-500/40 text-rose-600 space-y-1">
                         <div className="font-bold flex items-center space-x-1.5">
                           <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                          <span>PostgreSQL Query Execution Error</span>
+                          <span>SQL Query Execution Error</span>
                         </div>
                         <p className="text-[11px] leading-relaxed">{results.error}</p>
                       </div>
@@ -1939,7 +1964,7 @@ const ChallengePlayground = () => {
                       </table>
                     ) : (
                       <p className="text-slate-500 italic p-3">
-                        Click "Submit Solution" to compare your query output against test benchmarks.
+                        Click "Run Code" to compare your query output against the expected result.
                       </p>
                     )}
                   </div>

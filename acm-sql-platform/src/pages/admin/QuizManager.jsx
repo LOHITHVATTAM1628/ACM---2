@@ -49,8 +49,6 @@ const QuizManager = () => {
   const [isLoadingStudents, setIsLoadingStudents] = useState(true);
   const [resetStudentId, setResetStudentId] = useState('');
   const [resetChallengeId, setResetChallengeId] = useState('');
-  const [foundAttempt, setFoundAttempt] = useState(null);
-  const [checkingAttempt, setCheckingAttempt] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [resetNotice, setResetNotice] = useState(null);
 
@@ -128,120 +126,55 @@ const QuizManager = () => {
     }
   };
 
-  // Check attempt whenever reset student or challenge changes
-  useEffect(() => {
-    if (!resetStudentId || !resetChallengeId) {
-      setFoundAttempt(null);
-      return;
-    }
-
-    const checkAttempt = async () => {
-      setCheckingAttempt(true);
-      setResetNotice(null);
-      try {
-        const { data: rows, error } = await supabase
-          .from('quiz_attempts')
-          .select('*')
-          .eq('user_id', resetStudentId)
-          .eq('challenge_id', resetChallengeId)
-          .limit(1);
-
-        if (error) {
-          console.warn('Attempt check notice:', error.message);
-        }
-        setFoundAttempt(Array.isArray(rows) && rows.length > 0 ? rows[0] : null);
-      } catch (err) {
-        console.warn('Error checking quiz attempt:', err);
-        setFoundAttempt(null);
-      } finally {
-        setCheckingAttempt(false);
-      }
-    };
-
-    checkAttempt();
-  }, [resetStudentId, resetChallengeId]);
-
-  // Execute Student Quiz Reset with exact XP Deduction
+  // Reset every student's knowledge-check attempt for the selected contest day.
+  // The RPC performs authorization, point calculation, deletion, and deduction
+  // in one database transaction.
   const handleResetStudentQuiz = async () => {
-    if (!resetStudentId || !resetChallengeId) {
-      setResetNotice({ type: 'error', message: 'Please select both a student and a challenge day.' });
+    if (!resetChallengeId) {
+      setResetNotice({ type: 'error', message: 'Please select a challenge day.' });
       return;
     }
+
+    const challengeObj = challenges.find((challenge) => challenge.id === resetChallengeId);
+    const dayNum = challengeObj?.day_number;
+    if (!dayNum) {
+      setResetNotice({ type: 'error', message: 'The selected challenge has no valid contest day.' });
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Reset all quiz attempts for Day ${dayNum}? This will deduct only that day's quiz XP from affected students.`
+    );
+    if (!confirmed) return;
 
     setResetting(true);
     setResetNotice(null);
 
     try {
-      // 1. Fetch all matching attempts from Supabase (handles any duplicate rows safely)
-      const { data: attempts, error: attemptErr } = await supabase
-        .from('quiz_attempts')
-        .select('*')
-        .eq('user_id', resetStudentId)
-        .eq('challenge_id', resetChallengeId);
+      const { data, error } = await supabase.rpc('reset_quiz_for_day', {
+        p_day: dayNum,
+      });
 
-      if (attemptErr) throw attemptErr;
+      if (error) throw error;
 
-      const attemptRows = Array.isArray(attempts) ? attempts : [];
-      const studentProfile = studentsList.find(s => s.id === resetStudentId);
-      const studentName = studentProfile?.name || studentProfile?.email || 'Student';
-      const challengeObj = challenges.find(c => c.id === resetChallengeId);
-      const dayNum = challengeObj?.day_number || '?';
-
-      const pointsToDeduct = attemptRows.reduce(
-        (sum, row) => sum + (row.score_xp ?? row.points_earned ?? ((row.score ?? 0) * 20)),
-        0
-      );
-
-      // 2. Adjust student's total_points in profiles table to prevent point inflation
-      if (pointsToDeduct > 0) {
-        const { data: freshProf } = await supabase
-          .from('profiles')
-          .select('total_points')
-          .eq('id', resetStudentId)
-          .single();
-
-        const currentPoints = freshProf?.total_points ?? studentProfile?.total_points ?? 0;
-        const newTotalPoints = Math.max(0, currentPoints - pointsToDeduct);
-
-        const { error: profUpdateErr } = await supabase
-          .from('profiles')
-          .update({ total_points: newTotalPoints })
-          .eq('id', resetStudentId);
-
-        if (profUpdateErr) {
-          console.warn('Profile points adjustment notice:', profUpdateErr.message);
-        }
-
-        // Update local studentsList state
-        setStudentsList(prev => prev.map(s => s.id === resetStudentId ? { ...s, total_points: newTotalPoints } : s));
+      // Remove browser backups for this day. Database state is authoritative;
+      // this only prevents stale local quiz results from being displayed.
+      for (const student of studentsList) {
+        try {
+          localStorage.removeItem(`quiz_attempt_${student.id}_${challengeObj.id}`);
+        } catch {}
       }
 
-      // 3. Delete all matching rows from quiz_attempts
-      if (attemptRows.length > 0) {
-        const { error: delErr } = await supabase
-          .from('quiz_attempts')
-          .delete()
-          .eq('user_id', resetStudentId)
-          .eq('challenge_id', resetChallengeId);
-
-        if (delErr) throw delErr;
-      }
-
-      // Clear any local backup so student can immediately retake
-      try {
-        localStorage.removeItem(`quiz_attempt_${resetStudentId}_${resetChallengeId}`);
-      } catch {}
-
-      setFoundAttempt(null);
+      const result = data || {};
       setResetNotice({
         type: 'success',
-        message: `Successfully reset Quiz for ${studentName} on Day ${dayNum}! Deducted ${pointsToDeduct} XP from their profile. They can now retake the quiz.`
+        message: `Reset Day ${dayNum}: deleted ${result.deleted_attempts ?? 0} quiz attempt(s) for ${result.affected_students ?? 0} student(s) and deducted ${result.deducted_points ?? 0} XP. Students can retake the quiz.`,
       });
     } catch (err) {
-      console.error('Reset quiz error:', err);
+      console.error('Reset quiz day error:', err);
       setResetNotice({
         type: 'error',
-        message: err.message || 'Failed to reset quiz attempt.'
+        message: err.message || 'Failed to reset quiz attempts for this day. No changes were applied.',
       });
     } finally {
       setResetting(false);
@@ -445,7 +378,7 @@ const QuizManager = () => {
             }`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Student Quiz</span>
+            <span>Reset Quiz Day</span>
           </button>
         </div>
       </div>
@@ -769,7 +702,7 @@ const QuizManager = () => {
         </div>
       )}
 
-      {/* TAB 2: RESET STUDENT QUIZ ATTEMPT & POINT ADJUSTMENT */}
+      {/* TAB 2: RESET QUIZ ATTEMPTS BY DAY */}
       {activeTab === 'reset' && (
         <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-200">
           
@@ -800,20 +733,20 @@ const QuizManager = () => {
               </div>
               <div>
                 <h2 className="text-base sm:text-lg font-black text-indigo-950">
-                  Reset Student Quiz Attempt
+                  Reset Quiz Attempts by Day
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Allow a student to retake a Knowledge Check. Automatically deducts the earned XP to maintain leaderboard integrity.
+                  Reset all students&apos; Knowledge Check attempts for one day. Deducts only the XP awarded by those attempts.
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               
-              {/* Select Student */}
+              {/* Student selection used by the separate SQL attempt reset */}
               <div>
                 <label className="block text-xs font-bold text-slate-600 mb-1.5">
-                  1. Select Student Profile *
+                  1. Student for Commit2Query reset *
                 </label>
                 <select
                   value={resetStudentId}
@@ -854,70 +787,35 @@ const QuizManager = () => {
               </div>
             </div>
 
-            {/* Attempt Status Inspector Box */}
+            {/* Day-wide reset confirmation */}
             <div className="p-5 rounded-2xl bg-[#f7f6fd] border border-purple-100 space-y-4">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                Attempt Status Inspection
+                Day Reset Scope
               </span>
-
-              {checkingAttempt ? (
-                <div className="py-6 flex items-center justify-center space-x-2 text-slate-500 text-xs">
-                  <Loader2 className="w-4 h-4 animate-spin text-purple-600" />
-                  <span>Checking Supabase quiz_attempts records...</span>
-                </div>
-              ) : foundAttempt ? (
-                <div className="space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-xl bg-emerald-50 border border-emerald-500/30">
-                    <div className="flex items-center space-x-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span className="text-xs font-bold text-emerald-600">
-                        Active Attempt Found
-                      </span>
-                    </div>
-                    <div className="flex items-center space-x-3 text-xs font-mono">
-                      <span className="text-slate-600">Score: <strong className="text-indigo-950">{foundAttempt.score} / {foundAttempt.total_questions || '?'}</strong></span>
-                      <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-purple-700 font-bold border border-purple-200">
-                        +{foundAttempt.score_xp ?? foundAttempt.points_earned ?? (foundAttempt.score * 20)} XP Awarded
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-500/30 text-amber-300 text-xs flex items-start space-x-2">
-                    <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                    <span>
-                      Resetting will delete this attempt row and <strong>deduct {foundAttempt.score_xp ?? foundAttempt.points_earned ?? (foundAttempt.score * 20)} XP</strong> from the student's total point balance ({studentsList.find(s => s.id === resetStudentId)?.total_points ?? 0} XP) to prevent point inflation.
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={resetting}
-                    onClick={handleResetStudentQuiz}
-                    className="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-indigo-950 text-xs font-extrabold shadow-lg shadow-rose-600/30 flex items-center justify-center space-x-2 transition disabled:opacity-50"
-                  >
-                    {resetting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Adjusting XP & Deleting Record...</span>
-                      </>
-                    ) : (
-                      <>
-                        <RotateCcw className="w-4 h-4" />
-                        <span>Reset Attempt & Deduct {foundAttempt.score_xp ?? foundAttempt.points_earned ?? (foundAttempt.score * 20)} XP</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              ) : (
-                <div className="p-6 text-center space-y-2">
-                  <p className="text-xs font-semibold text-slate-500">
-                    No completed quiz attempt found for this student on this challenge day.
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    The student is already eligible to take the Knowledge Check.
-                  </p>
-                </div>
-              )}
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-500/30 text-amber-700 text-xs flex items-start space-x-2">
+                <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <span>
+                  This resets <strong>all quiz attempts for the selected day</strong>. The database will deduct only the XP awarded by those attempts from each affected student. SQL challenge points and other quiz-day points remain unchanged.
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={resetting || !resetChallengeId}
+                onClick={handleResetStudentQuiz}
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-indigo-950 text-xs font-extrabold shadow-lg shadow-rose-600/30 flex items-center justify-center space-x-2 transition disabled:opacity-50"
+              >
+                {resetting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Resetting Day & Adjusting XP...</span>
+                  </>
+                ) : (
+                  <>
+                    <RotateCcw className="w-4 h-4" />
+                    <span>Reset All Quiz Attempts for Selected Day</span>
+                  </>
+                )}
+              </button>
             </div>
 
             {/* Commit2Query Attempt Reset */}
